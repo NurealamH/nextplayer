@@ -53,6 +53,7 @@ import dev.anilbeesetti.nextplayer.core.model.isNew
 import dev.anilbeesetti.nextplayer.core.ui.R
 import dev.anilbeesetti.nextplayer.core.ui.components.NextSegmentedListItem
 import dev.anilbeesetti.nextplayer.core.ui.designsystem.NextIcons
+import dev.anilbeesetti.nextplayer.core.ui.theme.MxRedBadge
 import dev.anilbeesetti.nextplayer.core.ui.theme.NextPlayerTheme
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
@@ -343,8 +344,8 @@ private fun ThumbnailView(
                 modifier = Modifier
                     .padding(5.dp)
                     .align(Alignment.TopStart),
-                backgroundColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
+                backgroundColor = MxRedBadge,
+                contentColor = Color.White,
                 shape = MaterialTheme.shapes.extraSmall,
             )
         }

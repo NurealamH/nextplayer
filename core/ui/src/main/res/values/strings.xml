@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="settings_export">Export settings</string>
     <string name="settings_export_description">Save settings to a JSON file</string>
     <string name="settings_import">Import settings</string>
@@ -15,8 +15,8 @@
     <string name="settings_import_success">Settings imported</string>
     <string name="settings_import_failed">Could not finish importing settings. Please try again.</string>
     <string name="settings_import_invalid">Could not read this file, or it contains no supported JSON settings</string>
-    <string name="app_name" translatable="false">Next Player</string>
-    <string name="about_description">Version, support, credits</string>
+    <string name="app_name" translatable="false">MXPro</string>
+    <string name="about_description">App version and open-source licenses</string>
     <string name="about_name">About</string>
     <string name="appearance_description">Adjust the app to your liking</string>
     <string name="appearance_name">Appearance</string>
@@ -39,10 +39,10 @@
     <string name="navigate_up">Navigate up</string>
     <string name="no_videos_found">No videos found</string>
     <string name="open_settings">Open Settings</string>
-    <string name="permission_info">The Next Player app needs \"%1$s\" permission to access and play media. Without it, media access and playback won\'t work. To use the app fully, grant the permission.</string>
+    <string name="permission_info">MXPro needs \"%1$s\" permission to access and play media. Without it, media access and playback won\'t work. To use the app fully, grant the permission.</string>
     <string name="permission_not_granted">Permission Not Granted</string>
     <string name="permission_request">Permission Request</string>
-    <string name="permission_settings">The Next Player app needs \"%1$s\" permission to access and play media. Without it, media access and playback won\'t work. To use the app fully, grant the permission from settings since it was permanently denied.</string>
+    <string name="permission_settings">MXPro needs \"%1$s\" permission to access and play media. Without it, media access and playback won\'t work. To use the app fully, grant the permission from settings since it was permanently denied.</string>
     <string name="player_controls_exit">Navigate up</string>
     <string name="player_controls_next">Player next</string>
     <string name="player_controls_play_pause">Player play pause</string>
@@ -74,7 +74,7 @@
     <string name="size">Size</string>
     <string name="sort">Sort</string>
     <string name="title">Title</string>
-    <string name="title_activity_player">Next Player Activity</string>
+    <string name="title_activity_player">MXPro</string>
     <string name="unknown_error">An unknown error has occurred</string>
     <string name="playback">Playback</string>
     <string name="interface_name">Interface</string>
@@ -259,7 +259,7 @@
     <string name="loop_mode_off">Loop: Off</string>
     <string name="loop_mode_one">Loop: One</string>
     <string name="loop_mode_all">Loop: All</string>
-    <string name="app_developer" translatable="false">anilbeesetti</string>
+    <string name="app_developer" translatable="false">Virtual Labs</string>
     <string name="by">by %1$s</string>
     <string name="libraries">Libraries</string>
     <string name="github">Github</string>
@@ -566,4 +566,202 @@
         <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d days</item>
     </plurals>
+    <string name="music">Music</string>
+    <string name="tools">Tools</string>
+    <string name="tracks">Tracks</string>
+    <string name="albums">Albums</string>
+    <string name="search_music">Search music</string>
+    <string name="no_music_found">No music found</string>
+    <string name="no_music_description">Audio files on your device will appear here once scanned.</string>
+    <string name="unknown_artist">Unknown artist</string>
+    <string name="unknown_album">Unknown album</string>
+    <string name="audio_permission_info">The app needs \"%1$s\" permission to scan and play your MP3 and audio library.</string>
+    <string name="previous_track">Previous track</string>
+    <string name="next_track">Next track</string>
+    <string name="close_player">Stop music</string>
+    <string name="private_folder">Private Folder</string>
+    <string name="recycle_bin">Recycle Bin</string>
+    <string name="video_playlists">Video Playlists</string>
+    <string name="local_network">Local Network</string>
+    <string name="downloads">Downloads</string>
+    <string name="quick_toggles">Quick Toggles</string>
+    <string name="utilities">Utilities</string>
+    <string name="make_videos_default">Make Videos Default</string>
+    <string name="make_videos_default_description">Show all videos on launch instead of folders</string>
+    <string name="custom_popup_play">Custom Pop-up Play</string>
+    <string name="custom_popup_play_description">Automatically switch to pop-up mode when leaving player</string>
+    <string name="amoled_theme">AMOLED Dark Theme</string>
+    <string name="amoled_theme_description">Pure black interface with electric blue accents</string>
+    <string name="toggle_layout_mode">Switch layout</string>
+    <plurals name="tracks_count">
+        <item quantity="one">%d track</item>
+        <item quantity="other">%d tracks</item>
+    </plurals>
+
+    <!-- Crash Catcher -->
+    <string name="crash_screen_copy">Copy Error Log</string>
+    <string name="crash_screen_copied">Error log copied to clipboard</string>
+    <string name="crash_screen_error_summary">Error summary</string>
+    <string name="crash_screen_saved_to">Saved to: %1$s</string>
+    <string name="crash_screen_restart_app">Restart App</string>
+
+    <!-- Phase 3: Decoder, Audio, Player Gestures, Kids Lock, A-B Loop & Subtitles -->
+    <string name="decoder_auto_description">Automatically choose the best decoder for each stream</string>
+    <string name="decoder_hardware_title">HW (Hardware)</string>
+    <string name="decoder_hardware_plus_title">HW+ (Hardware+)</string>
+    <string name="decoder_app_software_title">SW (FFmpeg Software)</string>
+    <string name="decoder_auto_title">Auto</string>
+    <string name="fade_on_start_seek">Fade on start/seek</string>
+    <string name="fade_on_start_seek_desc">Smoothly fade audio volume when starting or seeking</string>
+    <string name="ab_loop">A-B Loop</string>
+    <string name="ab_loop_mark_a">Set A</string>
+    <string name="ab_loop_mark_b">Set B</string>
+    <string name="ab_loop_clear">Clear A-B</string>
+    <string name="ab_loop_a_set">Point A set at %1$s</string>
+    <string name="ab_loop_active">A-B Loop: %1$s – %2$s</string>
+    <string name="kids_lock">Kids Lock</string>
+    <string name="kids_lock_tap_to_unlock">Kids Lock active • Tap lock icon to unlock</string>
+    <string name="subtitle_text_color">Subtitle text color</string>
+    <string name="subtitle_background_color">Subtitle background color</string>
+    <string name="color_white">White</string>
+    <string name="color_yellow">Yellow</string>
+    <string name="color_cyan">Cyan</string>
+    <string name="color_green">Green</string>
+    <string name="color_black">Black</string>
+    <string name="color_dark_gray">Dark gray</string>
+    <string name="color_navy">Navy</string>
+
+    <!-- Music Player Upgrade -->
+    <string name="favorites">Favorites</string>
+    <string name="shuffle">Shuffle</string>
+    <string name="shuffle_all">Shuffle all</string>
+    <string name="repeat_off">Repeat off</string>
+    <string name="repeat_all">Repeat all</string>
+    <string name="repeat_one">Repeat one</string>
+    <string name="play_next">Play next</string>
+    <string name="add_to_queue">Add to queue</string>
+    <string name="favorite">Favorite</string>
+    <string name="unfavorite">Unfavorite</string>
+    <string name="added_to_favorites">Added to favorites</string>
+    <string name="removed_from_favorites">Removed from favorites</string>
+    <string name="move_to_private_folder">Move to Private Folder</string>
+    <string name="moved_to_private_folder">Moved to Private Folder</string>
+    <string name="track_details">Details</string>
+    <string name="queue">Queue</string>
+    <string name="up_next">Up Next</string>
+    <string name="sleep_timer">Sleep Timer</string>
+    <string name="sleep_timer_off">Off</string>
+    <string name="sleep_timer_15_min">15 minutes</string>
+    <string name="sleep_timer_30_min">30 minutes</string>
+    <string name="sleep_timer_45_min">45 minutes</string>
+    <string name="sleep_timer_60_min">60 minutes</string>
+    <string name="sleep_timer_end_of_track">End of track</string>
+    <string name="sleep_timer_remaining">Sleep in %1$s</string>
+    <string name="sort_music">Sort</string>
+    <string name="sort_title_az">Title A–Z</string>
+    <string name="sort_recently_added">Recently Added</string>
+    <string name="sort_duration">Duration</string>
+    <string name="sort_artist">Artist</string>
+    <string name="more_options">More options</string>
+    <string name="remove_from_playlist">Remove from playlist</string>
+    <string name="remove_from_queue">Remove from queue</string>
+    <string name="no_favorites_title">No favorite tracks yet</string>
+    <string name="no_favorites_description">Tap the heart icon or choose Favorite on any track to save it here.</string>
+    <string name="no_audio_playlists_description">Create a playlist to organize your music tracks.</string>
+    <string name="empty_audio_playlist_description">Long-press tracks or open the 3-dot menu to add tracks here.</string>
+    <string name="selected_count">%1$d selected</string>
+    <string name="playing_next_toast">Will play next</string>
+    <string name="added_to_queue_toast">Added to queue</string>
+    <string name="file_path">File path</string>
+    <string name="artist">Artist</string>
+    <string name="album">Album</string>
+    <plurals name="added_tracks_to_playlist">
+        <item quantity="one">Added %d track to playlist</item>
+        <item quantity="other">Added %d tracks to playlist</item>
+    </plurals>
+    <plurals name="delete_tracks_confirmation">
+        <item quantity="one">Move %d selected track to Recycle Bin?</item>
+        <item quantity="other">Move %d selected tracks to Recycle Bin?</item>
+    </plurals>
+
+    <!-- Properties Sheet & Branding -->
+    <string name="copy_path">Copy path</string>
+    <string name="path_copied">Path copied to clipboard</string>
+    <string name="date_modified">Modified</string>
+    <string name="total_size">Total size</string>
+    <string name="full_path">Full path</string>
+    <string name="folder_contents">Contents</string>
+
+    <!-- MX Share & GPLv3 Compliance -->
+    <string name="mx_share">MX Share</string>
+    <string name="mx_share_subtitle">High-speed offline Wi-Fi P2P &amp; Quick Share</string>
+    <string name="mx_share_mode_lan">Fast LAN P2P</string>
+    <string name="mx_share_mode_system">System Quick Share</string>
+    <string name="mx_share_tab_send">Send</string>
+    <string name="mx_share_tab_receive">Receive</string>
+    <string name="mx_share_this_device">This Device</string>
+    <string name="mx_share_listening_on">Receiving on %1$s:%2$d</string>
+    <string name="mx_share_not_connected_wifi">Connect both phones to the same Wi-Fi or hotspot</string>
+    <string name="mx_share_nearby_devices">Nearby Devices</string>
+    <string name="mx_share_scanning_devices">Scanning local network on UDP 45454…</string>
+    <string name="mx_share_no_devices_found">No nearby MXPro devices found yet. Keep Receive open on the other phone, or pair via QR / IP.</string>
+    <string name="mx_share_show_my_qr">Show My QR</string>
+    <string name="mx_share_scan_peer_qr">Scan Peer QR</string>
+    <string name="mx_share_connect_by_ip">Connect by IP</string>
+    <string name="mx_share_queued_files">Transfer Queue</string>
+    <string name="mx_share_add_files">Add Files</string>
+    <string name="mx_share_add_folder">Add Folder</string>
+    <string name="mx_share_clear_queue">Clear</string>
+    <string name="mx_share_empty_queue">Pick videos, music, folders, or the MXPro APK to send over Wi-Fi.</string>
+    <string name="mx_share_send_to_peer">Send %1$d item(s) to %2$s</string>
+    <string name="mx_share_select_peer_hint">Tap a nearby device or scan its QR code to start transfer</string>
+    <string name="mx_share_receiving_ready">Ready to Receive</string>
+    <string name="mx_share_receiving_hint">Ask the sender to open MX Share → Send and select this device, scan this QR code, or enter %1$s:%2$d.</string>
+    <string name="mx_share_saved_location_hint">Videos save to Movies/MXPro Share • Other files save to Download/MXPro Share</string>
+    <string name="mx_share_transfer_in_progress">Transferring</string>
+    <string name="mx_share_preparing">Preparing…</string>
+    <string name="mx_share_receiving_label">Receiving</string>
+    <string name="mx_share_sending_label">Sending</string>
+    <string name="mx_share_eta_remaining">ETA %1$s</string>
+    <string name="mx_share_history">Transfer History</string>
+    <string name="mx_share_no_history">No completed transfers in this session yet.</string>
+    <string name="mx_share_open_received">Open</string>
+    <string name="mx_share_share_app_card_title">Share MXPro App</string>
+    <string name="mx_share_share_app_card_desc">Send the offline APK to another Android phone or share the link.</string>
+    <string name="mx_share_send_app_apk">Send App APK (Offline)</string>
+    <string name="mx_share_send_app_apk_lan">Queue APK for LAN</string>
+    <string name="mx_share_send_app_apk_title">Share MXPro APK</string>
+    <string name="mx_share_send_app_link">Share Link</string>
+    <string name="mx_share_quick_share">System Quick Share</string>
+    <string name="mx_share_quick_share_desc">Send selected files using Android Nearby Share, Bluetooth, or system share targets.</string>
+    <string name="mx_share_quick_share_launch">Open System Share Sheet</string>
+    <string name="mx_share_direct_connect_title">Connect by IP Address</string>
+    <string name="mx_share_ip_label">Peer IPv4 Address</string>
+    <string name="mx_share_port_label">TCP Port</string>
+    <string name="mx_share_device_name_optional">Label (optional)</string>
+    <string name="mx_share_test_connection">Test Connection</string>
+    <string name="mx_share_connection_ok">Reachable (%1$d ms)</string>
+    <string name="mx_share_connection_failed">Could not reach peer on %1$s:%2$d</string>
+    <string name="mx_share_invalid_ip">Enter a valid IPv4 address (e.g. 192.168.1.42)</string>
+    <string name="mx_share_invalid_port">Port must be between 1 and 65535</string>
+    <string name="mx_share_qr_title">Pair with QR Code</string>
+    <string name="mx_share_qr_subtitle">Scan this code with MX Share on the sending phone</string>
+    <string name="mx_share_scanner_title">Scan Peer QR Code</string>
+    <string name="mx_share_scanner_hint">Point camera at the QR code shown on the receiving phone</string>
+    <string name="mx_share_camera_permission_needed">Camera permission is needed to scan QR pairing codes.</string>
+    <string name="mx_share_grant_camera_permission">Grant Camera Access</string>
+    <string name="mx_share_qr_invalid">Unsupported QR code. Scan an MXPro Share pairing QR.</string>
+    <string name="mx_share_notification_channel_name">MX Share Transfers</string>
+    <string name="mx_share_notification_channel_desc">Shows active Wi-Fi P2P file transfer progress and receiving status</string>
+    <string name="mx_share_notification_ready_title">MX Share is ready to receive</string>
+    <string name="mx_share_notification_ready_body">Listening on local Wi-Fi for incoming transfers</string>
+    <string name="mx_share_stop_receiving">Stop</string>
+    <string name="mx_share_apk_ready_toast">MXPro APK added to transfer queue</string>
+    <string name="mx_share_apk_error_toast">Could not package installed APK</string>
+    <string name="mx_share_open_failed_toast">No app found to open this file</string>
+    <string name="mx_share_app_link_message">Check out MXPro Video &amp; Music Player (GPLv3 Open Source): %1$s</string>
+    <string name="mxpro_repo_url" translatable="false">https://github.com/virtuallabs/mxpro</string>
+    <string name="about_gplv3_title">Open Source • GPLv3 License</string>
+    <string name="about_gplv3_description">MXPro is built on open-source software licensed under the GNU General Public License v3.0 (GPLv3), powered by Jetpack Media3 &amp; FFmpeg. Full source code is publicly available.</string>
+    <string name="about_source_repository">View Source Repository</string>
 </resources>

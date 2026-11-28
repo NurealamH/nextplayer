@@ -92,7 +92,7 @@ internal fun VerticalProgressView(
             contentAlignment = Alignment.Center,
         ) {
             BasicText(
-                text = normalizedValue.toString(),
+                text = "$normalizedValue%",
                 style = MaterialTheme.typography.labelLarge.copy(
                     color = contentColor,
                 ),

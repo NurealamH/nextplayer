@@ -80,6 +80,7 @@ class MediaPickerViewModel(
         val openSettings: () -> Unit,
         val openSearch: () -> Unit,
         val openVault: () -> Unit,
+        val openShare: (List<Uri>) -> Unit = {},
     )
 
     val folderPath = input.folderId
@@ -146,6 +147,14 @@ class MediaPickerViewModel(
 
             is MediaPickerAction.DismissMediaInfo -> stateInternal.update {
                 it.copy(mediaInfo = null)
+            }
+
+            is MediaPickerAction.ShowFolderInfo -> stateInternal.update {
+                it.copy(folderInfo = action.folder)
+            }
+
+            is MediaPickerAction.DismissFolderInfo -> stateInternal.update {
+                it.copy(folderInfo = null)
             }
 
             is MediaPickerAction.CopySelectedItems -> transferSelectedItems(
@@ -374,7 +383,9 @@ class MediaPickerViewModel(
     private fun shareSelectedItems(selectedItems: Set<SelectionItem>) {
         viewModelScope.launch {
             val videoUris = selectedItems.toVideoUris()
-            mediaOperationsService.shareMedia(uris = videoUris)
+            if (videoUris.isNotEmpty()) {
+                output.openShare(videoUris)
+            }
         }
     }
 
@@ -598,6 +609,7 @@ data class MediaPickerUiState(
     val mediaDataState: DataState<MediaHolder?> = DataState.Loading,
     val preferences: ApplicationPreferences = ApplicationPreferences(),
     val mediaInfo: dev.anilbeesetti.nextplayer.core.model.MediaInfo? = null,
+    val folderInfo: Folder? = null,
     val hideFlow: HideFlowState = HideFlowState.Idle,
     val transferFlow: TransferFlowState = TransferFlowState.Idle,
     val playlists: List<PlaylistSummary> = emptyList(),
@@ -654,6 +666,8 @@ sealed interface MediaPickerAction {
     data object CancelTransfer : MediaPickerAction
     data class ShowMediaInfo(val video: Video) : MediaPickerAction
     data object DismissMediaInfo : MediaPickerAction
+    data class ShowFolderInfo(val folder: Folder) : MediaPickerAction
+    data object DismissFolderInfo : MediaPickerAction
     data class RequestHideSelectedItems(val selectionItems: Set<SelectionItem>) : MediaPickerAction
     data class SetVaultPinAndHide(val pin: String) : MediaPickerAction
     data class CompleteBiometricSetup(val enabled: Boolean) : MediaPickerAction

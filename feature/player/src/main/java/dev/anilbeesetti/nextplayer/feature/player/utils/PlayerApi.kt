@@ -12,7 +12,7 @@ import dev.anilbeesetti.nextplayer.feature.player.extensions.setExtras
 import dev.anilbeesetti.nextplayer.feature.player.model.DecoderMode
 import dev.anilbeesetti.nextplayer.feature.player.model.Subtitle
 
-/** The VIEW intent contract shared by MX Player Free, Pro, and Next Player. */
+/** The VIEW intent contract supported by MXPro for third-party media launchers. */
 class PlayerApi(private val intent: Intent) {
     private val extras = intent.extras
     val isApiAccess: Boolean get() = extras?.keySet()?.any { it in API_KEYS } == true
@@ -280,8 +280,8 @@ class PlayerApi(private val intent: Intent) {
     }
 }
 
-private const val API_HEADERS_KEY = "dev.anilbeesetti.nextplayer.api.HEADERS"
-private const val API_POSITION_KEY = "dev.anilbeesetti.nextplayer.api.POSITION"
+private const val API_HEADERS_KEY = "com.virtuallabs.mxpro.api.HEADERS"
+private const val API_POSITION_KEY = "com.virtuallabs.mxpro.api.POSITION"
 
 internal val MediaItem.apiHeaders: Map<String, String>
     get() = requestMetadata.extras?.getBundle(API_HEADERS_KEY)?.let { headers ->

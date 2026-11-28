@@ -8,10 +8,10 @@ import dev.anilbeesetti.nextplayer.core.model.PlaylistRecord
 
 object PlaylistPlaybackContract {
     const val EXTRA_PLAYLIST_ID =
-        "dev.anilbeesetti.nextplayer.extra.PLAYLIST_ID"
+        "com.virtuallabs.mxpro.extra.PLAYLIST_ID"
 }
 
-private const val EXPLICIT_PLAYLIST_KEY = "dev.anilbeesetti.nextplayer.extra.EXPLICIT_PLAYLIST"
+private const val EXPLICIT_PLAYLIST_KEY = "com.virtuallabs.mxpro.extra.EXPLICIT_PLAYLIST"
 
 internal val MediaItem.isExplicitPlaylistItem: Boolean
     get() = requestMetadata.extras?.getBoolean(EXPLICIT_PLAYLIST_KEY) == true

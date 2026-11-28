@@ -12,6 +12,11 @@ val storagePermission = when {
     else -> Manifest.permission.READ_EXTERNAL_STORAGE
 }
 
+val audioStoragePermission = when {
+    Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> Manifest.permission.READ_MEDIA_AUDIO
+    else -> Manifest.permission.READ_EXTERNAL_STORAGE
+}
+
 /**
  * Utility functions.
  */

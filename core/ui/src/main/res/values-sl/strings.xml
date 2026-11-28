@@ -38,10 +38,10 @@
     <string name="navigate_up">Gor</string>
     <string name="no_videos_found">Ni videoposnetkov</string>
     <string name="open_settings">Odpri nastavitve</string>
-    <string name="permission_info">Next Player potrebuje dovoljenje »%1$s« za dostop do medijskih datotek in predvajanje. Brez njega dostop in predvajanje ne bosta mogoča. Za polno delovanje odobrite dovoljenje.</string>
+    <string name="permission_info">MXPro potrebuje dovoljenje »%1$s« za dostop do medijskih datotek in predvajanje. Brez njega dostop in predvajanje ne bosta mogoča. Za polno delovanje odobrite dovoljenje.</string>
     <string name="permission_not_granted">Dovoljenje ni odobreno</string>
     <string name="permission_request">Zahteva za dovoljenje</string>
-    <string name="permission_settings">Next Player potrebuje dovoljenje »%1$s« za dostop do medijskih datotek in predvajanje. Brez njega dostop in predvajanje ne bosta mogoča. Za polno delovanje odobrite dovoljenje v nastavitvah, saj je bilo trajno zavrnjeno.</string>
+    <string name="permission_settings">MXPro potrebuje dovoljenje »%1$s« za dostop do medijskih datotek in predvajanje. Brez njega dostop in predvajanje ne bosta mogoča. Za polno delovanje odobrite dovoljenje v nastavitvah, saj je bilo trajno zavrnjeno.</string>
     <string name="player_controls_exit">Gor</string>
     <string name="player_controls_next">Naprej</string>
     <string name="player_controls_play_pause">Premor</string>
@@ -59,7 +59,7 @@
     <string name="size">Velikost</string>
     <string name="sort">Razvrtsti</string>
     <string name="title">Naslov</string>
-    <string name="title_activity_player">Aktivnost Next Player</string>
+    <string name="title_activity_player">MXPro</string>
     <string name="unknown_error">Neznana napaka</string>
     <string name="playback">Predvajaj</string>
     <string name="interface_name">Vmesnik</string>

@@ -13,6 +13,7 @@ interface MediaOperationsService {
     suspend fun restoreMedia(uris: List<Uri>): Boolean
     suspend fun renameMedia(uri: Uri, to: String): Boolean
     suspend fun shareMedia(uris: List<Uri>)
+    suspend fun shareAudio(uris: List<Uri>) = shareMedia(uris = uris)
     suspend fun moveMedia(targets: Map<Uri, File>): Map<Uri, File?>
 
     fun transferMedia(uris: List<Uri>, folderUri: Uri, mode: TransferMode): Flow<TransferEvent>

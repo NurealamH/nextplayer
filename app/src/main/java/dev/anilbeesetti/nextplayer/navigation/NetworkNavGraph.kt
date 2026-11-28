@@ -13,6 +13,7 @@ import dev.anilbeesetti.nextplayer.settings.navigation.navigateToSettings
 
 fun EntryProviderScope<NavKey>.networkNavGraph(context: Context, backStack: NavBackStack<NavKey>) {
     networkEntry(
+        onNavigateUp = { backStack.removeLastIfNotRoot() },
         onAddConnection = { backStack.navigateToAddConnection() },
         onEditConnection = { id -> backStack.navigateToAddConnection(connectionId = id) },
         onOpenConnection = { id -> backStack.navigateToNetworkBrowse(connectionId = id) },

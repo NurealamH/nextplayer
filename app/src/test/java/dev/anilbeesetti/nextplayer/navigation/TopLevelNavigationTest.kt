@@ -5,6 +5,7 @@ import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import dev.anilbeesetti.nextplayer.feature.playlist.navigation.PlaylistDetailRoute
+import dev.anilbeesetti.nextplayer.feature.playlist.navigation.PlaylistListRoute
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -16,8 +17,7 @@ class TopLevelNavigationTest {
         assertEquals(
             listOf(
                 TopLevelDestination.MEDIA,
-                TopLevelDestination.PLAYLISTS,
-                TopLevelDestination.NETWORK,
+                TopLevelDestination.MUSIC,
                 TopLevelDestination.MORE,
             ),
             TopLevelDestination.entries,
@@ -25,7 +25,7 @@ class TopLevelNavigationTest {
     }
 
     @Test
-    fun switchingTabsPreservesPlaylistDetailStack() {
+    fun switchingTabsPreservesToolsPlaylistDetailStack() {
         val stacks = TopLevelDestination.entries.associate { destination ->
             destination.route to NavBackStack<NavKey>(destination.route)
         }
@@ -34,16 +34,18 @@ class TopLevelNavigationTest {
             backStacks = stacks,
             selectedIndexState = mutableIntStateOf(value = 0),
         )
-        val playlistStack = stacks.getValue(TopLevelDestination.PLAYLISTS.route)
+        val moreStack = stacks.getValue(TopLevelDestination.MORE.route)
 
-        state.switchTo(TopLevelDestination.PLAYLISTS.route)
-        playlistStack += PlaylistDetailRoute(playlistId = 7)
+        state.switchTo(TopLevelDestination.MORE.route)
+        moreStack += PlaylistListRoute
+        moreStack += PlaylistDetailRoute(playlistId = 7)
         state.switchTo(TopLevelDestination.MEDIA.route)
-        state.switchTo(TopLevelDestination.PLAYLISTS.route)
+        state.switchTo(TopLevelDestination.MORE.route)
 
         assertEquals(
             listOf(
-                TopLevelDestination.PLAYLISTS.route,
+                TopLevelDestination.MORE.route,
+                PlaylistListRoute,
                 PlaylistDetailRoute(playlistId = 7),
             ),
             state.currentStack,
@@ -51,7 +53,7 @@ class TopLevelNavigationTest {
     }
 
     @Test
-    fun shortcutSelectsPlaylistAndReplacesPreviousPlaylistStack() {
+    fun shortcutSelectsPlaylistInsideToolsAndReplacesPreviousToolsStack() {
         val stacks = TopLevelDestination.entries.associate { destination ->
             destination.route to NavBackStack<NavKey>(destination.route)
         }
@@ -61,27 +63,36 @@ class TopLevelNavigationTest {
             selectedIndexState = mutableIntStateOf(value = 0),
         )
         stacks.getValue(
-            TopLevelDestination.PLAYLISTS.route,
+            TopLevelDestination.MORE.route,
         ).add(element = PlaylistDetailRoute(playlistId = 7))
-        state.switchTo(TopLevelDestination.NETWORK.route)
+        state.switchTo(TopLevelDestination.MUSIC.route)
 
         state.openPlaylist(playlistId = 42)
         state.openPlaylist(playlistId = 42)
 
         assertEquals(
-            TopLevelDestination.PLAYLISTS.route,
+            TopLevelDestination.MORE.route,
             state.topLevelRoute,
         )
         assertEquals(
             listOf(
-                TopLevelDestination.PLAYLISTS.route,
+                TopLevelDestination.MORE.route,
+                PlaylistListRoute,
                 PlaylistDetailRoute(playlistId = 42),
             ),
             state.currentStack,
         )
         state.goBack()
         assertEquals(
-            listOf(TopLevelDestination.PLAYLISTS.route),
+            listOf(
+                TopLevelDestination.MORE.route,
+                PlaylistListRoute,
+            ),
+            state.currentStack,
+        )
+        state.goBack()
+        assertEquals(
+            listOf(TopLevelDestination.MORE.route),
             state.currentStack,
         )
         state.goBack()

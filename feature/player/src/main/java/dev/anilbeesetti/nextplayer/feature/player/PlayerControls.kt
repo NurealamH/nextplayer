@@ -8,17 +8,27 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.common.util.Util.getStringForTime
 import androidx.media3.ui.compose.state.ProgressStateWithTickInterval
 import dev.anilbeesetti.nextplayer.core.model.ControlButtonsPosition
 import dev.anilbeesetti.nextplayer.core.model.PlayerPreferences
+import dev.anilbeesetti.nextplayer.core.ui.R
 import dev.anilbeesetti.nextplayer.feature.player.extensions.nameRes
 import dev.anilbeesetti.nextplayer.feature.player.model.DecoderMode
+import dev.anilbeesetti.nextplayer.feature.player.state.AbLoopState
 import dev.anilbeesetti.nextplayer.feature.player.state.ChaptersState
 import dev.anilbeesetti.nextplayer.feature.player.state.ControlsVisibilityState
 import dev.anilbeesetti.nextplayer.feature.player.state.SeekGestureState
@@ -50,6 +60,7 @@ fun PlayerControls(
     onToggleTimeDisplay: () -> Unit,
     onPictureInPictureClick: () -> Unit,
     modifier: Modifier = Modifier,
+    abLoopState: AbLoopState? = null,
     middleControlsModifier: Modifier = Modifier,
 ) {
     Box(
@@ -73,6 +84,38 @@ fun PlayerControls(
                 )
             }
             Spacer(modifier = Modifier.weight(weight = 1f))
+            if (abLoopState?.pointA != null && controlsVisibilityState.controlsVisible) {
+                val pointAText = getStringForTime(abLoopState.pointA!!)
+                val statusText = if (abLoopState.pointB != null) {
+                    stringResource(
+                        R.string.ab_loop_active,
+                        pointAText,
+                        getStringForTime(abLoopState.pointB!!),
+                    )
+                } else {
+                    stringResource(
+                        R.string.ab_loop_a_set,
+                        pointAText,
+                    )
+                }
+                Surface(
+                    modifier = Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .padding(bottom = 4.dp),
+                    shape = RoundedCornerShape(50),
+                    color = Color.Black.copy(alpha = 0.65f),
+                ) {
+                    Text(
+                        text = statusText,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = Color(0xFFFFCA28),
+                        modifier = Modifier.padding(
+                            horizontal = 12.dp,
+                            vertical = 4.dp,
+                        ),
+                    )
+                }
+            }
             AnimatedVisibility(
                 visible =
                     controlsVisibilityState.controlsVisible &&
@@ -84,6 +127,7 @@ fun PlayerControls(
                     player = player,
                     progressState = progressState,
                     chaptersState = chaptersState,
+                    abLoopState = abLoopState,
                     onChaptersClick = { onShowOverlay(OverlayView.CHAPTERS) },
                     controlsAlignment = when (playerPreferences.controlButtonsPosition) {
                         ControlButtonsPosition.LEFT -> Alignment.Start

@@ -32,9 +32,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -49,6 +53,7 @@ import dev.anilbeesetti.nextplayer.core.model.VideoContentScale
 import dev.anilbeesetti.nextplayer.core.ui.R
 import dev.anilbeesetti.nextplayer.core.ui.extensions.copy
 import dev.anilbeesetti.nextplayer.core.ui.theme.NextPlayerTheme
+import dev.anilbeesetti.nextplayer.feature.player.LocalControlsVisibilityState
 import dev.anilbeesetti.nextplayer.feature.player.buttons.LoopButton
 import dev.anilbeesetti.nextplayer.feature.player.buttons.PlaybackSpeedButton
 import dev.anilbeesetti.nextplayer.feature.player.buttons.PlayerButton
@@ -56,6 +61,7 @@ import dev.anilbeesetti.nextplayer.feature.player.buttons.PlayerButtonBlackAlpha
 import dev.anilbeesetti.nextplayer.feature.player.buttons.RotateButton
 import dev.anilbeesetti.nextplayer.feature.player.buttons.ShuffleButton
 import dev.anilbeesetti.nextplayer.feature.player.extensions.drawableRes
+import dev.anilbeesetti.nextplayer.feature.player.state.AbLoopState
 import dev.anilbeesetti.nextplayer.feature.player.state.ChaptersState
 import dev.anilbeesetti.nextplayer.feature.player.state.rememberChaptersState
 import dev.anilbeesetti.nextplayer.feature.player.ui.preview.rememberPreviewPlayer
@@ -70,6 +76,7 @@ fun ControlsBottomView(
     player: Player?,
     progressState: ProgressStateWithTickInterval,
     chaptersState: ChaptersState,
+    abLoopState: AbLoopState? = null,
     controlsAlignment: Alignment.Horizontal,
     videoContentScale: VideoContentScale,
     isPipSupported: Boolean,
@@ -91,6 +98,8 @@ fun ControlsBottomView(
     val context = LocalContext.current
     val isTv = remember { context.isTelevision }
     val timeButtonFocusRequester = remember { FocusRequester() }
+    val controlsVisibilityState = LocalControlsVisibilityState.current
+    val abLoopDescription = stringResource(R.string.ab_loop)
     BoxWithConstraints(modifier = modifier) {
         val useCompactControls = maxWidth < 600.dp && !isTv
         Column(
@@ -218,6 +227,8 @@ fun ControlsBottomView(
                 position = progressState.currentPositionMs.toFloat(),
                 duration = progressState.durationMs.toFloat(),
                 chapters = chaptersState.chapters,
+                abLoopStartMs = abLoopState?.pointA,
+                abLoopEndMs = abLoopState?.pointB,
                 onSeek = { onSeek(it.toLong()) },
                 onSeekFinished = { onSeekEnd() },
             )
@@ -259,6 +270,39 @@ fun ControlsBottomView(
                         painter = painterResource(R.drawable.ic_headset),
                         contentDescription = null,
                     )
+                }
+                if (abLoopState != null) {
+                    PlayerButton(
+                        modifier = Modifier.semantics { contentDescription = abLoopDescription },
+                        onClick = {
+                            abLoopState.onCycleTap()
+                            controlsVisibilityState?.showControls()
+                        },
+                        onLongClick = {
+                            abLoopState.clear()
+                            controlsVisibilityState?.showControls()
+                        },
+                        containerColor = if (abLoopState.pointA != null) {
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
+                        } else {
+                            Color.Transparent
+                        },
+                        contentPadding = PaddingValues(
+                            horizontal = 8.dp,
+                            vertical = 6.dp,
+                        ),
+                    ) {
+                        Text(
+                            text = when {
+                                abLoopState.isActive -> "A-B"
+                                abLoopState.pointA != null -> "A→"
+                                else -> "A-B"
+                            },
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                        )
+                    }
                 }
                 LoopButton(player = player)
                 ShuffleButton(player = player)

@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.unit.IntSize
+import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -30,6 +31,10 @@ fun rememberVolumeAndBrightnessGestureState(
     val volumeAndBrightnessGestureState = remember(
         volumeState,
         brightnessState,
+        enableVolumeGesture,
+        enableBrightnessGesture,
+        volumeGestureSensitivity,
+        brightnessGestureSensitivity,
     ) {
         VolumeAndBrightnessGestureState(
             volumeState = volumeState,
@@ -89,7 +94,7 @@ class VolumeAndBrightnessGestureState(
             VerticalGesture.VOLUME -> {
                 val maxVolumePercentage = volumeState.maxVolumePercentage
                 val volumeChange = (startingY - change.position.y) * (volumeGestureSensitivity / 10)
-                val newVolume = startVolumePercentage + volumeChange.toInt()
+                val newVolume = (startVolumePercentage + volumeChange).roundToInt()
                 volumeChangePercentage = (newVolume - startVolumePercentage).coerceIn(
                     minimumValue = 0 - startVolumePercentage,
                     maximumValue = maxVolumePercentage - startVolumePercentage,
@@ -101,7 +106,7 @@ class VolumeAndBrightnessGestureState(
             VerticalGesture.BRIGHTNESS -> {
                 val brightnessChange =
                     (startingY - change.position.y) * (brightnessGestureSensitivity / 10)
-                val newBrightness = startBrightnessPercentage + brightnessChange.toInt()
+                val newBrightness = (startBrightnessPercentage + brightnessChange).roundToInt()
                 brightnessChangePercentage = (newBrightness - startBrightnessPercentage).coerceIn(
                     minimumValue = 0 - startBrightnessPercentage,
                     maximumValue = MAX_BRIGHTNESS_PERCENTAGE - startBrightnessPercentage,

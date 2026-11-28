@@ -227,8 +227,8 @@ private fun createCaptionStyle(
         CaptionStyleCompat.createFromCaptionStyle(captioningManager.userStyle)
     } else {
         CaptionStyleCompat(
-            android.graphics.Color.WHITE,
-            android.graphics.Color.BLACK.takeIf { configuration.showBackground }
+            configuration.textColor,
+            configuration.backgroundColor.takeIf { configuration.showBackground }
                 ?: android.graphics.Color.TRANSPARENT,
             android.graphics.Color.TRANSPARENT,
             CaptionStyleCompat.EDGE_TYPE_DROP_SHADOW,
@@ -260,4 +260,6 @@ data class SubtitleConfiguration(
     val applyEmbeddedStyles: Boolean,
     val useMaterialYouControls: Boolean,
     val controlsVisible: Boolean,
+    val textColor: Int = android.graphics.Color.WHITE,
+    val backgroundColor: Int = android.graphics.Color.BLACK,
 )

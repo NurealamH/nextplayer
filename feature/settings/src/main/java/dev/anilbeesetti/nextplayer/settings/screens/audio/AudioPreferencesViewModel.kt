@@ -54,6 +54,10 @@ class AudioPreferencesViewModel(
             is AudioPreferencesUiEvent.ToggleRequireAudioFocus -> toggleRequireAudioFocus()
 
             is AudioPreferencesUiEvent.ToggleVolumeBoost -> toggleVolumeBoost()
+
+            is AudioPreferencesUiEvent.ToggleAutoBackgroundPlay -> toggleAutoBackgroundPlay()
+
+            is AudioPreferencesUiEvent.ToggleFadeOnStartOrSeek -> toggleFadeOnStartOrSeek()
         }
     }
 
@@ -100,6 +104,22 @@ class AudioPreferencesViewModel(
             }
         }
     }
+
+    private fun toggleAutoBackgroundPlay() {
+        viewModelScope.launch {
+            preferencesRepository.updatePlayerPreferences {
+                it.copy(autoBackgroundPlay = !it.autoBackgroundPlay)
+            }
+        }
+    }
+
+    private fun toggleFadeOnStartOrSeek() {
+        viewModelScope.launch {
+            preferencesRepository.updatePlayerPreferences {
+                it.copy(fadeOnStartOrSeek = !it.fadeOnStartOrSeek)
+            }
+        }
+    }
 }
 
 @Stable
@@ -121,4 +141,6 @@ sealed interface AudioPreferencesUiEvent {
     data object ToggleShowSystemVolumePanel : AudioPreferencesUiEvent
     data object ToggleRequireAudioFocus : AudioPreferencesUiEvent
     data object ToggleVolumeBoost : AudioPreferencesUiEvent
+    data object ToggleAutoBackgroundPlay : AudioPreferencesUiEvent
+    data object ToggleFadeOnStartOrSeek : AudioPreferencesUiEvent
 }

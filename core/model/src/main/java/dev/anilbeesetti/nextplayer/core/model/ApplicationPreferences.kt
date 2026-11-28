@@ -6,9 +6,10 @@ import kotlinx.serialization.Serializable
 data class ApplicationPreferences(
     val sortBy: Sort.By = Sort.By.TITLE,
     val sortOrder: Sort.Order = Sort.Order.ASCENDING,
-    val themeConfig: ThemeConfig = ThemeConfig.SYSTEM,
-    val useHighContrastDarkTheme: Boolean = false,
-    val useDynamicColors: Boolean = true,
+    val themeConfig: ThemeConfig = ThemeConfig.ON,
+    val useHighContrastDarkTheme: Boolean = true,
+    val useDynamicColors: Boolean = false,
+    val makeVideosDefaultOnLaunch: Boolean = false,
     val markLastPlayedMedia: Boolean = true,
     val isHistoryPaused: Boolean = false,
     val includeNetworkWatchHistory: Boolean = true,
@@ -37,6 +38,10 @@ data class ApplicationPreferences(
     val thumbnailGenerationStrategy: ThumbnailGenerationStrategy =
         ThumbnailGenerationStrategy.FRAME_AT_PERCENTAGE,
     val thumbnailFramePosition: Float = DEFAULT_THUMBNAIL_FRAME_POSITION,
+
+    // Global decoder preferences
+    val videoDecoderMode: DecoderPreference = DecoderPreference.HARDWARE,
+    val audioDecoderMode: DecoderPreference = DecoderPreference.AUTO,
 ) {
 
     companion object {

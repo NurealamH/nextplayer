@@ -23,6 +23,7 @@ fun EntryProviderScope<NavKey>.playlistNavGraph(
     backStack: NavBackStack<NavKey>,
 ) {
     playlistListEntry(
+        onNavigateUp = { backStack.removeLastIfNotRoot() },
         onPlaylistClick = backStack::navigateToPlaylistDetail,
         onSettingsClick = backStack::navigateToSettings,
         onAddToHomeScreen = if (PlaylistShortcut.isSupported(context = context)) {
@@ -56,11 +57,12 @@ fun EntryProviderScope<NavKey>.playlistNavGraph(
 }
 
 internal fun TopLevelNavState.openPlaylist(playlistId: Long) {
-    val playlistStack = backStacks.getValue(key = PlaylistListRoute)
-    playlistStack.clear()
-    playlistStack.add(element = PlaylistListRoute)
-    playlistStack.add(element = PlaylistDetailRoute(playlistId = playlistId))
-    switchTo(route = PlaylistListRoute)
+    val moreStack = backStacks.getValue(key = TopLevelDestination.MORE.route)
+    moreStack.clear()
+    moreStack.add(element = TopLevelDestination.MORE.route)
+    moreStack.add(element = PlaylistListRoute)
+    moreStack.add(element = PlaylistDetailRoute(playlistId = playlistId))
+    switchTo(route = TopLevelDestination.MORE.route)
 }
 
 internal fun Context.startPlaylistPlayback(playlistId: Long, startUri: Uri) {

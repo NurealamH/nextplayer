@@ -236,7 +236,7 @@ class FfmpegSubtitlePlaybackTest {
                         MediaItem.RequestMetadata.Builder().setExtras(
                             Bundle().apply {
                                 putBundle(
-                                    "dev.anilbeesetti.nextplayer.api.HEADERS",
+                                    "com.virtuallabs.mxpro.api.HEADERS",
                                     Bundle().apply {
                                         putString(
                                             "X-Subtitle-Test",

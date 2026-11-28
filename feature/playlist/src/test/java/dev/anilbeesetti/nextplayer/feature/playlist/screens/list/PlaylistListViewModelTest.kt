@@ -146,6 +146,7 @@ class PlaylistListViewModelTest {
         mediaSynchronizer = FakeMediaSynchronizer,
         systemService = systemService,
         output = PlaylistListViewModel.Output(
+            navigateUp = {},
             openPlaylist = openedIds::add,
             openSettings = {},
         ),

@@ -29,6 +29,10 @@ fun EntryProviderScope<NavKey>.moreEntry(
     onSettingsClick: () -> Unit,
     onTrashClick: () -> Unit,
     onVaultClick: () -> Unit,
+    onPlaylistsClick: () -> Unit,
+    onNetworkClick: () -> Unit,
+    onDownloadsClick: () -> Unit,
+    onMxShareClick: () -> Unit = {},
 ) {
     entry<MoreRoute> {
         val output = MoreViewModel.Output(
@@ -37,6 +41,10 @@ fun EntryProviderScope<NavKey>.moreEntry(
             openSettings = onSettingsClick,
             openTrash = onTrashClick,
             openVault = onVaultClick,
+            openPlaylists = onPlaylistsClick,
+            openNetwork = onNetworkClick,
+            openDownloads = onDownloadsClick,
+            openMxShare = onMxShareClick,
         )
         val viewModel = koinViewModel<MoreViewModel>(
             parameters = { parametersOf(output) },

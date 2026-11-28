@@ -50,13 +50,16 @@ data class PlayerPreferences(
     val requireAudioFocus: Boolean = true,
     val showSystemVolumePanel: Boolean = true,
     val enableVolumeBoost: Boolean = false,
+    val fadeOnStartOrSeek: Boolean = false,
 
     // Subtitle Preferences
     val useSystemCaptionStyle: Boolean = false,
     val preferredSubtitleLanguage: String = "",
     val subtitleTextEncoding: String = "",
     val subtitleTextSize: Int = DEFAULT_SUBTITLE_TEXT_SIZE,
+    val subtitleTextColor: Int = DEFAULT_SUBTITLE_TEXT_COLOR,
     val subtitleBackground: Boolean = false,
+    val subtitleBackgroundColor: Int = DEFAULT_SUBTITLE_BACKGROUND_COLOR,
     val subtitleFont: Font = Font.DEFAULT,
     val subtitleTextBold: Boolean = true,
     val applyEmbeddedStyles: Boolean = true,
@@ -70,6 +73,8 @@ data class PlayerPreferences(
         const val DEFAULT_VOLUME_GESTURE_SENSITIVITY = 0.50f
         const val DEFAULT_BRIGHTNESS_GESTURE_SENSITIVITY = 0.50f
         const val DEFAULT_SUBTITLE_TEXT_SIZE = 20
+        const val DEFAULT_SUBTITLE_TEXT_COLOR = -0x1 // White (0xFFFFFFFF)
+        const val DEFAULT_SUBTITLE_BACKGROUND_COLOR = -0x34000000 // Translucent black (0xCC000000)
         const val DEFAULT_CONTROLLER_AUTO_HIDE_TIMEOUT = 4
     }
 }

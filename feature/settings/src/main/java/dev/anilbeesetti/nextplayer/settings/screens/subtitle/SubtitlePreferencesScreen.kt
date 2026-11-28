@@ -2,12 +2,22 @@ package dev.anilbeesetti.nextplayer.settings.screens.subtitle
 
 import android.content.Intent
 import android.provider.Settings
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -16,15 +26,20 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -223,6 +238,35 @@ private fun SubtitlePreferencesScreenContent(
                     isChecked = state.preferences.subtitleBackground,
                     onClick = { onAction(SubtitlePreferencesUiEvent.ToggleSubtitleBackground) },
                 )
+                ClickablePreferenceItem(
+                    title = stringResource(id = R.string.subtitle_text_color),
+                    description = subtitleTextColorLabel(state.preferences.subtitleTextColor),
+                    icon = NextIcons.Appearance,
+                    enabled = state.preferences.useSystemCaptionStyle.not(),
+                    onClick = {
+                        onAction(
+                            SubtitlePreferencesUiEvent.ShowDialog(
+                                value = SubtitlePreferenceDialog.SubtitleTextColorDialog,
+                            ),
+                        )
+                    },
+                )
+                ClickablePreferenceItem(
+                    title = stringResource(id = R.string.subtitle_background_color),
+                    description = subtitleBackgroundColorLabel(
+                        state.preferences.subtitleBackgroundColor,
+                    ),
+                    icon = NextIcons.Background,
+                    enabled = state.preferences.useSystemCaptionStyle.not() &&
+                        state.preferences.subtitleBackground,
+                    onClick = {
+                        onAction(
+                            SubtitlePreferencesUiEvent.ShowDialog(
+                                value = SubtitlePreferenceDialog.SubtitleBackgroundColorDialog,
+                            ),
+                        )
+                    },
+                )
                 PreferenceSwitch(
                     title = stringResource(R.string.embedded_styles),
                     description = stringResource(R.string.embedded_styles_desc),
@@ -321,8 +365,149 @@ private fun SubtitlePreferencesScreenContent(
                         }
                     }
                 }
+
+                SubtitlePreferenceDialog.SubtitleTextColorDialog -> {
+                    OptionsDialog(
+                        text = stringResource(id = R.string.subtitle_text_color),
+                        onDismissClick = {
+                            onAction(SubtitlePreferencesUiEvent.ShowDialog(value = null))
+                        },
+                    ) {
+                        items(items = subtitleTextColorOptions) { option ->
+                            ColorOptionRow(
+                                text = stringResource(id = option.labelRes),
+                                colorArgb = option.colorArgb,
+                                selected = option.colorArgb == state.preferences.subtitleTextColor,
+                                onClick = {
+                                    onAction(
+                                        SubtitlePreferencesUiEvent.UpdateSubtitleTextColor(
+                                            value = option.colorArgb,
+                                        ),
+                                    )
+                                    onAction(SubtitlePreferencesUiEvent.ShowDialog(value = null))
+                                },
+                            )
+                        }
+                    }
+                }
+
+                SubtitlePreferenceDialog.SubtitleBackgroundColorDialog -> {
+                    OptionsDialog(
+                        text = stringResource(id = R.string.subtitle_background_color),
+                        onDismissClick = {
+                            onAction(SubtitlePreferencesUiEvent.ShowDialog(value = null))
+                        },
+                    ) {
+                        items(items = subtitleBackgroundColorOptions) { option ->
+                            ColorOptionRow(
+                                text = stringResource(id = option.labelRes),
+                                colorArgb = option.colorArgb,
+                                selected =
+                                    option.colorArgb == state.preferences.subtitleBackgroundColor,
+                                onClick = {
+                                    onAction(
+                                        SubtitlePreferencesUiEvent.UpdateSubtitleBackgroundColor(
+                                            value = option.colorArgb,
+                                        ),
+                                    )
+                                    onAction(SubtitlePreferencesUiEvent.ShowDialog(value = null))
+                                },
+                            )
+                        }
+                    }
+                }
             }
         }
+    }
+}
+
+private data class SubtitleColorOption(val colorArgb: Int, val labelRes: Int)
+
+private val subtitleTextColorOptions = listOf(
+    SubtitleColorOption(
+        colorArgb = PlayerPreferences.DEFAULT_SUBTITLE_TEXT_COLOR,
+        labelRes = R.string.color_white,
+    ),
+    SubtitleColorOption(
+        colorArgb = 0xFFFFEB3B.toInt(),
+        labelRes = R.string.color_yellow,
+    ),
+    SubtitleColorOption(
+        colorArgb = 0xFF00E5FF.toInt(),
+        labelRes = R.string.color_cyan,
+    ),
+    SubtitleColorOption(
+        colorArgb = 0xFF69F0AE.toInt(),
+        labelRes = R.string.color_green,
+    ),
+)
+
+private val subtitleBackgroundColorOptions = listOf(
+    SubtitleColorOption(
+        colorArgb = PlayerPreferences.DEFAULT_SUBTITLE_BACKGROUND_COLOR,
+        labelRes = R.string.color_black,
+    ),
+    SubtitleColorOption(
+        colorArgb = 0xCC222222.toInt(),
+        labelRes = R.string.color_dark_gray,
+    ),
+    SubtitleColorOption(
+        colorArgb = 0xCC0D1B3E.toInt(),
+        labelRes = R.string.color_navy,
+    ),
+)
+
+@Composable
+private fun subtitleTextColorLabel(colorArgb: Int): String {
+    val option = subtitleTextColorOptions.firstOrNull { it.colorArgb == colorArgb }
+        ?: subtitleTextColorOptions.first()
+    return stringResource(id = option.labelRes)
+}
+
+@Composable
+private fun subtitleBackgroundColorLabel(colorArgb: Int): String {
+    val option = subtitleBackgroundColorOptions.firstOrNull { it.colorArgb == colorArgb }
+        ?: subtitleBackgroundColorOptions.first()
+    return stringResource(id = option.labelRes)
+}
+
+@Composable
+private fun ColorOptionRow(
+    text: String,
+    colorArgb: Int,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .selectable(
+                selected = selected,
+                onClick = onClick,
+                role = Role.RadioButton,
+            )
+            .padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(
+            selected = selected,
+            onClick = null,
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Box(
+            modifier = Modifier
+                .size(20.dp)
+                .clip(CircleShape)
+                .background(Color(colorArgb))
+                .border(
+                    width = 1.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                    shape = CircleShape,
+                ),
+        )
+        Spacer(modifier = Modifier.width(12.dp))
+        Text(text = text)
     }
 }
 

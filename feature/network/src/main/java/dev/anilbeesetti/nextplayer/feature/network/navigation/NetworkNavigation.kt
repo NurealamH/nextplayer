@@ -46,6 +46,7 @@ fun NavBackStack<NavKey>.navigateToNetworkBrowse(connectionId: Long, path: Strin
 }
 
 fun EntryProviderScope<NavKey>.networkEntry(
+    onNavigateUp: () -> Unit,
     onAddConnection: () -> Unit,
     onEditConnection: (connectionId: Long) -> Unit,
     onOpenConnection: (connectionId: Long) -> Unit,
@@ -54,6 +55,7 @@ fun EntryProviderScope<NavKey>.networkEntry(
 ) {
     entry<NetworkRoute> {
         val output = NetworkViewModel.Output(
+            navigateUp = onNavigateUp,
             addConnection = onAddConnection,
             editConnection = onEditConnection,
             openConnection = onOpenConnection,

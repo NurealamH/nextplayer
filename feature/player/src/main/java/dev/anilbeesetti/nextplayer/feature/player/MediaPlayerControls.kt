@@ -34,6 +34,7 @@ import dev.anilbeesetti.nextplayer.feature.player.state.ControlsVisibilityState
 import dev.anilbeesetti.nextplayer.feature.player.state.SeekGestureState
 import dev.anilbeesetti.nextplayer.feature.player.state.TapGestureState
 import dev.anilbeesetti.nextplayer.feature.player.state.VideoZoomAndContentScaleState
+import dev.anilbeesetti.nextplayer.feature.player.state.rememberAbLoopState
 import dev.anilbeesetti.nextplayer.feature.player.state.rememberChaptersState
 import dev.anilbeesetti.nextplayer.feature.player.state.rememberMediaPresentationState
 import dev.anilbeesetti.nextplayer.feature.player.state.rememberMetadataState
@@ -64,6 +65,10 @@ internal fun MediaPlayerControls(
     val metadataState = rememberMetadataState(player = player)
     val mediaPresentationState = rememberMediaPresentationState(player = player)
     val progressState = rememberProgressStateWithTickInterval(player = player)
+    val abLoopState = rememberAbLoopState(
+        player = player,
+        progressState = progressState,
+    )
     val chaptersState = rememberChaptersState(
         player = player,
         progressState = progressState,
@@ -152,6 +157,7 @@ internal fun MediaPlayerControls(
             if (controlsVisibilityState.controlsVisible && controlsVisibilityState.controlsLocked) {
                 PlayerLockedControls(
                     onUnlockControls = controlsVisibilityState::unlockControls,
+                    lastLockedTap = controlsVisibilityState.lastLockedTap,
                     unlockButtonModifier = Modifier.thenIf(condition = isTv) {
                         focusRequester(focusRequester = unlockFocusRequester)
                             .onFocusChanged { isUnlockFocused = it.hasFocus }
@@ -168,6 +174,7 @@ internal fun MediaPlayerControls(
                     videoZoomAndContentScaleState = videoZoomAndContentScaleState,
                     progressState = progressState,
                     chaptersState = chaptersState,
+                    abLoopState = abLoopState,
                     isPipSupported = isPipSupported,
                     onShowOverlay = ::showOverlay,
                     onBackClick = { onAction(PlayerAction.NavigateUp) },
@@ -217,6 +224,8 @@ internal fun MediaPlayerControls(
     BackHandler {
         when {
             overlayView != null -> overlayView = null
+
+            controlsVisibilityState.controlsLocked -> controlsVisibilityState.showControls()
 
             isTv && controlsVisibilityState.controlsVisible ->
                 controlsVisibilityState.hideControls()

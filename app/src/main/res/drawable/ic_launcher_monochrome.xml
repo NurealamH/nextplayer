@@ -1,0 +1,22 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Equalizer Wave Bar 1 -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M32.5,45.0A2.5,2.5 0 0,1 35.0,47.5V60.5A2.5,2.5 0 0,1 32.5,63.0A2.5,2.5 0 0,1 30.0,60.5V47.5A2.5,2.5 0 0,1 32.5,45.0Z" />
+    <!-- Equalizer Wave Bar 2 -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M40.5,35.5A2.5,2.5 0 0,1 43.0,38.0V70.0A2.5,2.5 0 0,1 40.5,72.5A2.5,2.5 0 0,1 38.0,70.0V38.0A2.5,2.5 0 0,1 40.5,35.5Z" />
+    <!-- Equalizer Wave Bar 3 -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M48.5,41.0A2.5,2.5 0 0,1 51.0,43.5V64.5A2.5,2.5 0 0,1 48.5,67.0A2.5,2.5 0 0,1 46.0,64.5V43.5A2.5,2.5 0 0,1 48.5,41.0Z" />
+    <!-- Integrated Play Prism -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M58.3,73.5c-0.8,0-1.6,-0.2-2.3,-0.6c-1.5,-0.9-2.4,-2.5-2.4,-4.2V39.3c0,-1.7 0.9,-3.3 2.4,-4.2c1.5,-0.9 3.4,-0.9 4.9,0.1l15.9,10.6c1.4,0.9 2.2,2.5 2.2,4.1v8.2c0,1.6 -0.8,3.2 -2.2,4.1l-15.9,10.6C60.1,73.3 59.2,73.5 58.3,73.5z" />
+</vector>

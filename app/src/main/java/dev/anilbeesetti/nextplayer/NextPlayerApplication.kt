@@ -8,6 +8,7 @@ import dev.anilbeesetti.nextplayer.core.common.Logger
 import dev.anilbeesetti.nextplayer.core.common.di.DiQualifiers
 import dev.anilbeesetti.nextplayer.core.data.repository.NetworkConnectionRepository
 import dev.anilbeesetti.nextplayer.core.media.network.keys.SshKeyStore
+import dev.anilbeesetti.nextplayer.crash.CrashCatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
@@ -33,6 +34,10 @@ class NextPlayerApplication :
 
     override fun onCreate() {
         super.onCreate()
+        if (CrashCatcher.isCrashProcess(context = this)) {
+            return
+        }
+        CrashCatcher.install(app = this)
         startKoin<NextPlayerApplication> {
             allowOverride(override = false)
             androidContext(androidContext = this@NextPlayerApplication)

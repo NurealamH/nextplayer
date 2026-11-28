@@ -4,10 +4,14 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import dev.anilbeesetti.nextplayer.core.database.dao.AudioPlaylistDao
 import dev.anilbeesetti.nextplayer.core.database.dao.HiddenVideoDao
 import dev.anilbeesetti.nextplayer.core.database.dao.MediumStateDao
 import dev.anilbeesetti.nextplayer.core.database.dao.NetworkConnectionDao
 import dev.anilbeesetti.nextplayer.core.database.dao.PlaylistDao
+import dev.anilbeesetti.nextplayer.core.database.entities.AudioFavoriteEntity
+import dev.anilbeesetti.nextplayer.core.database.entities.AudioPlaylistEntity
+import dev.anilbeesetti.nextplayer.core.database.entities.AudioPlaylistItemEntity
 import dev.anilbeesetti.nextplayer.core.database.entities.HiddenVideoEntity
 import dev.anilbeesetti.nextplayer.core.database.entities.MediumStateEntity
 import dev.anilbeesetti.nextplayer.core.database.entities.NetworkConnectionEntity
@@ -21,8 +25,11 @@ import dev.anilbeesetti.nextplayer.core.database.entities.PlaylistItemEntity
         NetworkConnectionEntity::class,
         PlaylistEntity::class,
         PlaylistItemEntity::class,
+        AudioPlaylistEntity::class,
+        AudioPlaylistItemEntity::class,
+        AudioFavoriteEntity::class,
     ],
-    version = 13,
+    version = 14,
     exportSchema = true,
 )
 abstract class MediaDatabase : RoomDatabase() {
@@ -34,6 +41,8 @@ abstract class MediaDatabase : RoomDatabase() {
     abstract fun networkConnectionDao(): NetworkConnectionDao
 
     abstract fun playlistDao(): PlaylistDao
+
+    abstract fun audioPlaylistDao(): AudioPlaylistDao
 
     companion object {
         const val DATABASE_NAME = "media_db"
@@ -417,6 +426,54 @@ abstract class MediaDatabase : RoomDatabase() {
                 db.execSQL(sql = "ALTER TABLE `media_state_new` RENAME TO `media_state`")
                 db.execSQL(
                     sql = "CREATE UNIQUE INDEX `index_media_state_uri` ON `media_state` (`uri`)",
+                )
+            }
+        }
+
+        val MIGRATION_13_14 = object : Migration(
+            13,
+            14,
+        ) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    sql = """
+                    CREATE TABLE IF NOT EXISTS `audio_playlist` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `name` TEXT NOT NULL,
+                        `created_at` INTEGER NOT NULL
+                    )
+                    """,
+                )
+                db.execSQL(
+                    sql = """
+                    CREATE TABLE IF NOT EXISTS `audio_playlist_item` (
+                        `playlist_id` INTEGER NOT NULL,
+                        `uri` TEXT NOT NULL,
+                        `position` INTEGER NOT NULL,
+                        PRIMARY KEY(`playlist_id`, `uri`),
+                        FOREIGN KEY(`playlist_id`) REFERENCES `audio_playlist`(`id`)
+                            ON UPDATE NO ACTION ON DELETE CASCADE
+                    )
+                    """,
+                )
+                db.execSQL(
+                    sql = "CREATE INDEX IF NOT EXISTS " +
+                        "`index_audio_playlist_item_playlist_id` " +
+                        "ON `audio_playlist_item` (`playlist_id`)",
+                )
+                db.execSQL(
+                    sql = "CREATE UNIQUE INDEX IF NOT EXISTS " +
+                        "`index_audio_playlist_item_playlist_id_position` " +
+                        "ON `audio_playlist_item` (`playlist_id`, `position`)",
+                )
+                db.execSQL(
+                    sql = """
+                    CREATE TABLE IF NOT EXISTS `audio_favorite` (
+                        `uri` TEXT NOT NULL,
+                        `added_at` INTEGER NOT NULL,
+                        PRIMARY KEY(`uri`)
+                    )
+                    """,
                 )
             }
         }

@@ -43,10 +43,12 @@ import androidx.compose.foundation.shape.AbsoluteRoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.MutableIntState
@@ -80,6 +82,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -101,8 +104,7 @@ import dev.anilbeesetti.nextplayer.core.ui.components.thenIf
 import dev.anilbeesetti.nextplayer.core.ui.components.tvFocusRing
 import dev.anilbeesetti.nextplayer.core.ui.designsystem.NextIcons
 import dev.anilbeesetti.nextplayer.feature.more.navigation.MoreRoute
-import dev.anilbeesetti.nextplayer.feature.network.navigation.NetworkRoute
-import dev.anilbeesetti.nextplayer.feature.playlist.navigation.PlaylistListRoute
+import dev.anilbeesetti.nextplayer.feature.music.MusicRoute
 import dev.anilbeesetti.nextplayer.feature.videopicker.navigation.MediaPickerRoute
 
 /**
@@ -117,27 +119,20 @@ enum class TopLevelDestination(
 ) {
     MEDIA(
         MediaPickerRoute(),
-        NextIcons.Home,
-        R.string.home,
+        NextIcons.Folder,
+        R.string.folders,
         TopLevelFabKey.MEDIA,
     ),
-    PLAYLISTS(
-        PlaylistListRoute,
-        NextIcons.Playlist,
-        R.string.playlists,
-        TopLevelFabKey.PLAYLISTS,
-    ),
-    NETWORK(
-        NetworkRoute,
-        NextIcons.Network,
-        R.string.network,
-        TopLevelFabKey.NETWORK,
+    MUSIC(
+        MusicRoute,
+        NextIcons.MusicNote,
+        R.string.music,
+        TopLevelFabKey.MUSIC,
     ),
     MORE(
         MoreRoute,
-        NextIcons.More,
-        R.string.more,
-        TopLevelFabKey.MORE,
+        NextIcons.Tools,
+        R.string.tools,
     ),
 }
 
@@ -444,7 +439,7 @@ fun NextNavigationBar(
                     modifier = Modifier
                         .testTag(tag = "top_level_fab")
                         .focusRequester(focusRequester = fabFocusRequester)
-                        .tvFocusRing(shape = MaterialTheme.shapes.large)
+                        .tvFocusRing(shape = CircleShape)
                         .focusProperties {
                             if (isTv) {
                                 up =
@@ -452,7 +447,10 @@ fun NextNavigationBar(
                                         ?: contentFocusRequester
                             }
                         },
-                    shape = MaterialTheme.shapes.large,
+                    shape = CircleShape,
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = Color.White,
+                    elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 6.dp),
                 ) {
                     AnimatedContent(
                         targetState = fab,
@@ -560,23 +558,32 @@ fun NavigationView(
                                     interactionSource = null,
                                 )
                                 .padding(
-                                    horizontal = 16.dp,
-                                    vertical = 12.dp,
+                                    horizontal = 18.dp,
+                                    vertical = 8.dp,
                                 ),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
-                            CompositionLocalProvider(
-                                value = LocalContentColor provides if (isSelected) {
-                                    MaterialTheme.colorScheme.onSecondaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                },
-                            ) {
+                            val tint = if (isSelected) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+                            CompositionLocalProvider(value = LocalContentColor provides tint) {
                                 Icon(
                                     imageVector = destination.icon,
                                     contentDescription = stringResource(destination.labelRes),
-                                    modifier = Modifier.size(24.dp),
+                                    modifier = Modifier.size(22.dp),
+                                )
+                                Text(
+                                    text = stringResource(destination.labelRes),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = if (isSelected) {
+                                        FontWeight.SemiBold
+                                    } else {
+                                        FontWeight.Normal
+                                    },
+                                    maxLines = 1,
                                 )
                             }
                         }

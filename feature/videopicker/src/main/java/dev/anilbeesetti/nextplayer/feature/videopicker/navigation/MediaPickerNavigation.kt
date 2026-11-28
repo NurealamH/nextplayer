@@ -26,6 +26,7 @@ fun EntryProviderScope<NavKey>.mediaPickerEntry(
     onSettingsClick: () -> Unit,
     onSearchClick: () -> Unit,
     onVaultClick: () -> Unit,
+    onShareVideos: (uris: List<Uri>) -> Unit = {},
 ) {
     entry<MediaPickerRoute> { key ->
         val output = MediaPickerViewModel.Output(
@@ -36,6 +37,7 @@ fun EntryProviderScope<NavKey>.mediaPickerEntry(
             openSettings = onSettingsClick,
             openSearch = onSearchClick,
             openVault = onVaultClick,
+            openShare = onShareVideos,
         )
         val viewModel = koinViewModel<MediaPickerViewModel>(
             parameters = {

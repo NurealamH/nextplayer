@@ -300,7 +300,9 @@ class M3UParserTest {
         try {
             file.writeText(text = "#PLAYLIST:File channels\nhttps://media.example/live")
 
-            val result = runBlocking { parser.parseUri(Uri.fromFile(file)) }.getOrThrow()
+            val result = runBlocking {
+                parser.parseUri(Uri.parse(file.toURI().toString()))
+            }.getOrThrow()
 
             assertEquals(
                 "File channels",

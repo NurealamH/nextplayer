@@ -31,7 +31,13 @@ fun rememberTapGestureState(
     longPressSpeed: Float,
 ): TapGestureState {
     val coroutineScope = rememberCoroutineScope()
-    val tapGestureState = remember {
+    val tapGestureState = remember(
+        player,
+        doubleTapGesture,
+        seekIncrementMillis,
+        useLongPressGesture,
+        longPressSpeed,
+    ) {
         TapGestureState(
             player = player,
             doubleTapGesture = doubleTapGesture,
@@ -55,6 +61,8 @@ class TapGestureState(
     val interactionSource: MutableInteractionSource = MutableInteractionSource(),
 ) {
     var seekMillis by mutableLongStateOf(value = 0L)
+    var centerPlayPauseAction: Boolean? by mutableStateOf(value = null)
+        private set
     var isLongPressGestureInAction by mutableStateOf(value = false)
 
     private var resetJob: Job? = null
@@ -93,6 +101,7 @@ class TapGestureState(
                     seekMillis = 0L
                 }
                 seekMillis -= seekIncrementMillis
+                centerPlayPauseAction = null
                 interactionSource.tryEmit(PressInteraction.Press(pressPosition = offset))
             }
 
@@ -102,14 +111,15 @@ class TapGestureState(
                     seekMillis = 0L
                 }
                 seekMillis += seekIncrementMillis
+                centerPlayPauseAction = null
                 interactionSource.tryEmit(PressInteraction.Press(pressPosition = offset))
             }
 
             DoubleTapAction.PLAY_PAUSE -> {
-                when (player.isPlaying) {
-                    true -> player.pause()
-                    false -> player.play()
-                }
+                val willPlay = !player.isPlaying
+                if (willPlay) player.play() else player.pause()
+                seekMillis = 0L
+                centerPlayPauseAction = willPlay
             }
         }
         resetDoubleTapSeekState()
@@ -136,6 +146,7 @@ class TapGestureState(
         resetJob = coroutineScope.launch {
             delay(750.milliseconds)
             seekMillis = 0L
+            centerPlayPauseAction = null
         }
     }
 }

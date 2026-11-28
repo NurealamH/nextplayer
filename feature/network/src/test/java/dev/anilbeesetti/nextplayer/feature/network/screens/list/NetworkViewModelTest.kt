@@ -338,6 +338,7 @@ class NetworkViewModelTest {
             val cleanupEvents = mutableListOf<String>()
             NetworkViewModel(
                 output = NetworkViewModel.Output(
+                    navigateUp = {},
                     addConnection = {},
                     editConnection = {},
                     openConnection = {},
@@ -354,6 +355,7 @@ class NetworkViewModelTest {
 
             NetworkViewModel(
                 output = NetworkViewModel.Output(
+                    navigateUp = {},
                     addConnection = {},
                     editConnection = {},
                     openConnection = {},
@@ -370,6 +372,7 @@ class NetworkViewModelTest {
 
             NetworkViewModel(
                 output = NetworkViewModel.Output(
+                    navigateUp = {},
                     addConnection = {},
                     editConnection = {},
                     openConnection = {},

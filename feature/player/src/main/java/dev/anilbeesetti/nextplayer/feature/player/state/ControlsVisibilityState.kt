@@ -2,6 +2,7 @@ package dev.anilbeesetti.nextplayer.feature.player.state
 
 import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -18,11 +19,17 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+@Immutable
+data class LockedTapEvent(val id: Long, val x: Float, val y: Float)
+
 @Composable
 fun rememberControlsVisibilityState(player: Player, hideAfter: Duration): ControlsVisibilityState {
     val activity = LocalActivity.current
     val coroutineScope = rememberCoroutineScope()
-    val controlsVisibilityState = remember {
+    val controlsVisibilityState = remember(
+        player,
+        hideAfter,
+    ) {
         ControlsVisibilityState(
             player = player,
             hideAfter = hideAfter,
@@ -61,6 +68,9 @@ class ControlsVisibilityState(
     var controlsLocked: Boolean by mutableStateOf(value = false)
         private set
 
+    var lastLockedTap: LockedTapEvent? by mutableStateOf(value = null)
+        private set
+
     fun showControls(duration: Duration = hideAfter) {
         controlsVisible = true
         autoHideControls(duration = duration)
@@ -81,10 +91,21 @@ class ControlsVisibilityState(
 
     fun lockControls() {
         controlsLocked = true
+        lastLockedTap = null
     }
 
     fun unlockControls() {
         controlsLocked = false
+        lastLockedTap = null
+        showControls()
+    }
+
+    fun onLockedScreenTap(x: Float, y: Float) {
+        lastLockedTap = LockedTapEvent(
+            id = System.nanoTime(),
+            x = x,
+            y = y,
+        )
         showControls()
     }
 

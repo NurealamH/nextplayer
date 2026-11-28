@@ -69,6 +69,13 @@ class SubtitlePreferencesViewModel(
                 toggleUseSystemCaptionStyle()
 
             is SubtitlePreferencesUiEvent.ResetSubtitlePosition -> resetSubtitlePosition()
+
+            is SubtitlePreferencesUiEvent.UpdateSubtitleTextColor -> updateSubtitleTextColor(
+                action.value,
+            )
+
+            is SubtitlePreferencesUiEvent.UpdateSubtitleBackgroundColor ->
+                updateSubtitleBackgroundColor(action.value)
         }
     }
 
@@ -139,6 +146,22 @@ class SubtitlePreferencesViewModel(
             }
         }
     }
+
+    private fun updateSubtitleTextColor(value: Int) {
+        viewModelScope.launch {
+            preferencesRepository.updatePlayerPreferences {
+                it.copy(subtitleTextColor = value)
+            }
+        }
+    }
+
+    private fun updateSubtitleBackgroundColor(value: Int) {
+        viewModelScope.launch {
+            preferencesRepository.updatePlayerPreferences {
+                it.copy(subtitleBackgroundColor = value)
+            }
+        }
+    }
 }
 
 @Stable
@@ -151,6 +174,8 @@ sealed interface SubtitlePreferenceDialog {
     data object SubtitleLanguageDialog : SubtitlePreferenceDialog
     data object SubtitleFontDialog : SubtitlePreferenceDialog
     data object SubtitleEncodingDialog : SubtitlePreferenceDialog
+    data object SubtitleTextColorDialog : SubtitlePreferenceDialog
+    data object SubtitleBackgroundColorDialog : SubtitlePreferenceDialog
 }
 
 sealed interface SubtitlePreferencesUiEvent {
@@ -166,4 +191,6 @@ sealed interface SubtitlePreferencesUiEvent {
     data class UpdateSubtitleEncoding(val value: String) : SubtitlePreferencesUiEvent
     data object ToggleUseSystemCaptionStyle : SubtitlePreferencesUiEvent
     data object ResetSubtitlePosition : SubtitlePreferencesUiEvent
+    data class UpdateSubtitleTextColor(val value: Int) : SubtitlePreferencesUiEvent
+    data class UpdateSubtitleBackgroundColor(val value: Int) : SubtitlePreferencesUiEvent
 }

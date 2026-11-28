@@ -108,6 +108,7 @@ enum class Setting {
     APPEARANCE,
     MEDIA_LIBRARY,
     PLAYER,
+    DECODER,
     GESTURES,
     AUDIO,
     SUBTITLE,
@@ -138,6 +139,12 @@ private enum class SettingRow(
         descriptionResId = R.string.player_description,
         icon = NextIcons.Player,
         setting = Setting.PLAYER,
+    ),
+    DECODER(
+        titleResId = R.string.decoder,
+        descriptionResId = R.string.decoder_desc,
+        icon = NextIcons.Decoder,
+        setting = Setting.DECODER,
     ),
     GESTURES(
         titleResId = R.string.gestures_name,

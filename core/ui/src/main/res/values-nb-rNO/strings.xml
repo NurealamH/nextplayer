@@ -21,8 +21,8 @@
     <string name="select_audio_track">Velg lydspor</string>
     <string name="settings">Innstillinger</string>
     <string name="size">Størrelse</string>
-    <string name="permission_info">Innvilg Next-avspillerprogrammet «%1$s»tilgang for å spille media.</string>
-    <string name="permission_settings">Innvilg Next-avspillerprogrammet «%1$s»tilgang (fra innstillingene siden dette ble nektet tidligere) for å spille media.</string>
+    <string name="permission_info">Innvilg MXPro «%1$s»tilgang for å spille media.</string>
+    <string name="permission_settings">Innvilg MXPro «%1$s»tilgang (fra innstillingene siden dette ble nektet tidligere) for å spille media.</string>
     <string name="player_controls_next">Neste</string>
     <string name="player_controls_play_pause">Spill av/pause</string>
     <string name="player_controls_previous">Forrige</string>
@@ -51,7 +51,7 @@
     <string name="unknown_error">En ukjent feil oppstod</string>
     <string name="dynamic_theme_description">Bruk farger fra systembakgrunnen i programdrakten</string>
     <string name="sort">Sorter</string>
-    <string name="title_activity_player">Avspilleraktivitet</string>
+    <string name="title_activity_player">MXPro</string>
     <string name="about_description">Versjon, bidragsytere</string>
     <string name="error_playing_video">Feil: Kan ikke spille video</string>
     <string name="appearance_description">Sett opp programmet slik du ønsker</string>

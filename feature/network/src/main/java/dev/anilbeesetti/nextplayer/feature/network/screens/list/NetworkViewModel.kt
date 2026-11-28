@@ -31,6 +31,7 @@ class NetworkViewModel(
 ) : MviViewModel<NetworkUiState, NetworkAction>() {
 
     data class Output(
+        val navigateUp: () -> Unit,
         val addConnection: () -> Unit,
         val editConnection: (Long) -> Unit,
         val openConnection: (Long) -> Unit,
@@ -56,6 +57,7 @@ class NetworkViewModel(
 
     override fun onAction(action: NetworkAction) {
         when (action) {
+            is NetworkAction.NavigateUp -> output.navigateUp()
             is NetworkAction.AddConnection -> output.addConnection()
             is NetworkAction.EditConnection -> output.editConnection(action.id)
             is NetworkAction.OpenConnection -> output.openConnection(action.id)
@@ -83,6 +85,7 @@ class NetworkViewModel(
 }
 
 sealed interface NetworkAction {
+    data object NavigateUp : NetworkAction
     data object AddConnection : NetworkAction
     data class EditConnection(val id: Long) : NetworkAction
     data class OpenConnection(val id: Long) : NetworkAction

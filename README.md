@@ -1,134 +1,96 @@
-![Next player banner](fastlane/metadata/android/en-US/images/featureGraphic.png)
+# MXPro — HD Video & Music Player
 
-# Next Player
+**MXPro** is an ad-free, open-source Android video and local music player built with Kotlin, Jetpack Compose, AndroidX Media3 (ExoPlayer), and FFmpeg (`nextlib`). It pairs Media3's modern playback engine with a **pure AMOLED dark interface**, a full local **Music Player**, a **Tools** hub with **MX Share** offline Wi-Fi P2P transfers, **200% Volume Boost**, **Kids Lock**, **A-B Loop**, and granular **HW / HW+ / SW (FFmpeg)** decoder controls.
 
-[![GitHub release (latest SemVer)](https://img.shields.io/github/v/release/anilbeesetti/nextplayer.svg?logo=github&label=GitHub&cacheSeconds=3600)](https://github.com/anilbeesetti/nextplayer/releases/latest)
-[![Google Play](https://img.shields.io/endpoint?color=green&logo=google-play&url=https%3A%2F%2Fplay.cuzi.workers.dev%2Fplay%3Fi%3Ddev.anilbeesetti.nextplayer%26l%3DGoogle%2520Play%26m%3Dv%24version)](https://play.google.com/store/apps/details?id=dev.anilbeesetti.nextplayer)
-[![IzzyOnDroid](https://img.shields.io/endpoint?url=https://apt.izzysoft.de/fdroid/api/v1/shield/dev.anilbeesetti.nextplayer)](https://apt.izzysoft.de/fdroid/index/apk/dev.anilbeesetti.nextplayer)
-[![F-Droid](https://img.shields.io/f-droid/v/dev.anilbeesetti.nextplayer?logo=f-droid&label=F-Droid&cacheSeconds=3600)](https://f-droid.org/packages/dev.anilbeesetti.nextplayer)
-[![GitHub all releases](https://img.shields.io/github/downloads/anilbeesetti/nextplayer/total?logo=github&cacheSeconds=3600)](https://github.com/anilbeesetti/nextplayer/releases/latest)
-[![Google Play](https://img.shields.io/endpoint?color=green&logo=google-play&url=https%3A%2F%2Fplay.cuzi.workers.dev%2Fplay%3Fi%3Ddev.anilbeesetti.nextplayer%26l%3Ddownloads%26m%3D%24totalinstalls)](https://play.google.com/store/apps/details?id=dev.anilbeesetti.nextplayer)
-[![Weblate project translated](https://img.shields.io/weblate/progress/next-player?logo=weblate&logoColor=white&cacheSeconds=36000)](https://hosted.weblate.org/engage/next-player/)
+---
 
-Next Player is an Android native video player written in Kotlin. It provides a simple and easy-to-use interface for users to play videos on their
-Android devices
+## Highlights & Features
 
-**This project is still in development and is expected to have bugs. Please report any bugs you find in
-the [Issues](https://github.com/anilbeesetti/nextplayer/issues) section.**
+### AMOLED Dark UI & Flagship Navigation
+- **Pure AMOLED Black Theme**: `#000000` black background and surfaces, `#121212` / `#1C1C1C` elevated cards, crisp white typography, `#9E9E9E` muted metadata, electric cobalt blue `#2196F3` accents, and `#E53935` red `NEW` badges for recently added media.
+- **3-Tab Top-Level Navigation**:
+  - **Folders**: Folder-first media browser with red `NEW` video count badges, Search, List/Grid layout switcher, Quick Settings, and a floating Play button to resume the last played video.
+  - **Music**: Dedicated local audio player with **Tracks**, **Albums**, **Folders**, **Playlists**, and **Favorites** tabs, live search, sorting (*Title A–Z*, *Recently Added*, *Duration*, *Artist*), *Play Next* / *Add to Queue*, shuffle & repeat modes, sleep timer (*15 / 30 / 45 / 60 min* or *End of track*), persistent mini-player bar, and Private Folder / Recycle Bin support.
+  - **Tools**: Quick-access utility cards for **MX Share** (offline Wi-Fi P2P & Quick Share), **Downloads**, **Private Folder** (PIN & biometric protected vault), **Video Playlists**, **Local Network** (SMB / FTP / SFTP / WebDAV), **Recycle Bin**, and **Pick File**, plus quick toggles for **Make Videos Default**, **Custom Pop-up Play** (auto-PiP), **AMOLED Dark Theme**, and recent **Watch History**.
 
-[<img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" height="80"/>](https://play.google.com/store/apps/details?id=dev.anilbeesetti.nextplayer)
-[<img src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroid.png" alt="Get it on IzzyOnDroid" height="80">](https://apt.izzysoft.de/fdroid/index/apk/dev.anilbeesetti.nextplayer)
-[<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="80">](https://f-droid.org/packages/dev.anilbeesetti.nextplayer/)
+### Video Playback, Gestures & Audio Engine
+- **Intuitive Player Gestures**:
+  - **Left vertical swipe**: Smooth screen brightness adjustment with HUD indicator.
+  - **Right vertical swipe**: Media volume control + **200% Volume Boost** (powered by Android `LoudnessEnhancer` up to +2000 mB).
+  - **Horizontal swipe**: Frame-accurate seeking with timestamp preview.
+  - **Double-tap**: Left/right 10-second rewind/forward and center play/pause with visual feedback.
+  - **Pinch-to-zoom & pan**, **Long-press speed boost**, and **Aspect Ratio** switching (*Best Fit*, *Stretch*, *Crop*, *100%*).
+- **Kids Lock**: Touch-lock mode featuring interactive colorful burst animations on tap and a quick-unlock control.
+- **A-B Loop**: Set Point A and Point B markers directly from the bottom player controls to loop any segment.
+- **Decoder Engine (`HW` / `HW+` / `SW`)**:
+  - Runtime decoder selector pill in the player top bar and a dedicated **Settings -> Decoder** screen for both Video and Audio decoders (**HW (Hardware)**, **HW+ (Hardware+)**, **SW (FFmpeg Software)**, and **Auto**).
+- **Audio Settings**:
+  - Preferred audio language, background playback, audio focus handling, pause on headset disconnected, system volume panel toggle, **200% Volume Boost**, and **Fade on start/seek**.
+- **Subtitle Engine**:
+  - Supports **SRT, ASS, SSA, TTML, VTT, DVB**, embedded tracks, and external subtitle files.
+  - Customizable font family, bold text, font size slider, text color presets, background box & background color presets, charset encoding, vertical drag positioning, and sync delay (`+/- ms`).
+- **Built-in Crash Catcher**: Captures unhandled exceptions into an error summary screen with local log export, clipboard copy, and one-tap app restart.
 
-> For Github releases, you can verify the app with the SHA-256 fingerprint certificate: `D3:7C:AB:F3:67:6C:F5:82:24:FB:24:2C:8D:D2:09:12:9D:05:88:03:79:29:5F:AA:A6:D0:FB:60:7B:EC:13:1B`
+---
 
-## Screenshots
+## Supported Formats
 
-### Phone
-
-<div style="width:100%; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-
-[<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width=19% alt="Home folders">](fastlane/metadata/android/en-US/images/phoneScreenshots/1.png)
-[<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width=19% alt="Demo folder videos">](fastlane/metadata/android/en-US/images/phoneScreenshots/2.png)
-[<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width=19% alt="Quick settings">](fastlane/metadata/android/en-US/images/phoneScreenshots/3.png)
-[<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width=19% alt="Grid view">](fastlane/metadata/android/en-US/images/phoneScreenshots/4.png)
-[<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" width=19% alt="Search results">](fastlane/metadata/android/en-US/images/phoneScreenshots/6.png)
-[<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7.png" width=19% alt="Add network connection">](fastlane/metadata/android/en-US/images/phoneScreenshots/7.png)
-[<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/8.png" width=19% alt="Appearance settings">](fastlane/metadata/android/en-US/images/phoneScreenshots/8.png)
-</div>
-
-### Player UI
-
-<div style="width:100%; display:flex; justify-content:space-between;">
-
-[<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" width=49% alt="Phone player controls">](fastlane/metadata/android/en-US/images/phoneScreenshots/5.png)
-[<img src="fastlane/metadata/android/en-US/images/tvScreenshots/3.png" width=49% alt="TV player controls">](fastlane/metadata/android/en-US/images/tvScreenshots/3.png)
-</div>
-
-### Android TV
-
-<div style="width:100%; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-
-[<img src="fastlane/metadata/android/en-US/images/tvScreenshots/1.png" width=49% alt="TV home folders">](fastlane/metadata/android/en-US/images/tvScreenshots/1.png)
-[<img src="fastlane/metadata/android/en-US/images/tvScreenshots/2.png" width=49% alt="TV demo folder videos">](fastlane/metadata/android/en-US/images/tvScreenshots/2.png)
-[<img src="fastlane/metadata/android/en-US/images/tvScreenshots/4.png" width=49% alt="TV appearance settings">](fastlane/metadata/android/en-US/images/tvScreenshots/4.png)
-</div>
-
-## Player intent API
-
-Next Player supports MX Player-compatible VIEW intents, with additional playback
-speed and direct background-play options. See the [Player intent API reference](PLAYER_API.md)
-for integration examples, supported extras, URI permissions, playback results,
-and compatibility details.
-
-## Supported formats
-
-- **Video**: H.263, H.264 AVC (Baseline Profile; Main Profile on Android 6+), H.265 HEVC, MPEG-4 SP, VP8, VP9, AV1
-    - Support depends on Android device
-- **Audio**: Vorbis, Opus, FLAC, ALAC, PCM/WAVE (μ-law, A-law), MP1, MP2, MP3, AMR (NB, WB), AAC (LC, ELD, HE; xHE on Android 9+), AC-3, E-AC-3, DTS,
-  DTS-HD, TrueHD
-    - Support provided by ExoPlayer FFmpeg extension
+- **Video**: H.263, H.264 AVC, H.265 HEVC (including 10-bit via software/device support), MPEG-4 SP, VP8, VP9, AV1 *(hardware support depends on device)*
+- **Audio**: Vorbis, Opus, FLAC, ALAC, PCM/WAVE (μ-law, A-law), MP1, MP2, MP3, AMR (NB, WB), AAC (LC, ELD, HE, xHE), AC-3, E-AC-3, DTS, DTS-HD, TrueHD *(software decoding via Media3 FFmpeg extension)*
 - **Subtitles**: SRT, SSA, ASS, TTML, VTT, DVB
-    - SSA/ASS has limited styling support see [this issue](https://github.com/google/ExoPlayer/issues/8435)
 
-## Features
+---
 
-- Native Android app with simple and easy-to-use interface
-- Completely free and open source and without any ads or excessive permissions
-- Software decoders for h264 and hevc
-- Audio/Subtitle track selection
-- Vertical swipe to change brightness (left) / volume (right)
-- Horizontal swipe to seek through video
-- [Material 3 (You)](https://m3.material.io/) support
-- Media picker with tree, folder and file view modes
-- Play videos from url
-- Play videos from storage access framework (Android Document picker)
-- Control playback speed
-- External Subtitle support
-- Zoom gesture
-- Picture-in-picture mode
-- Background playback
-- Android TV version
-- Search Functionality
-- Subtitle delay
-- Network storage support (SMB/FTP/SFTP/WebDAV)
+## Architecture & Modules
 
-## Planned Features
+MXPro follows a multi-module Clean Architecture + MVI pattern:
 
-- External Audio support
-- Online subtitles download
+| Module | Responsibility |
+| :--- | :--- |
+| `:app` | Application entry point (`com.virtuallabs.mxpro`), Navigation 3 top-level shell, `Music` tab (`feature/music`), `Tools` hub (`feature/more`), `MX Share` (`feature/share`), and `CrashCatcher` |
+| `:core:model` | Domain models, `ApplicationPreferences`, `PlayerPreferences`, `DecoderPreference`, and audio library models |
+| `:core:data` | Media, video/audio playlist, vault, preferences, and playback manager repositories |
+| `:core:database` | Room database (`MediaDatabase` v14), video/audio playlist DAOs, and watch history storage |
+| `:core:datastore` | Proto/JSON DataStore persistence for app and player preferences |
+| `:core:domain` | Use cases such as `GetAudioLibraryUseCase` and media/folder aggregation |
+| `:core:media` | MediaStore video & audio scanners, file operations (copy/move/rename/trash/vault), and network clients (SMB/FTP/SFTP/WebDAV) |
+| `:core:ui` | AMOLED dark theme (`Color.kt`, `Theme.kt`), `NextIcons`, shared Compose components, and string resources |
+| `:core:common` | Shared utilities, permission helpers, and TV/system extensions |
+| `:feature:videopicker` | Folders/Videos browser, search, multi-select operations, and Private Folder vault UI |
+| `:feature:player` | Media3 ExoPlayer service, gestures, 200% `VolumeState`, `AbLoopState`, `PlayerLockedControls` (Kids Lock), PiP, and decoder recovery |
+| `:feature:settings` | Appearance, Media Library, Player, Decoder, Gestures, Audio, Subtitle, General, and About screens |
+| `:feature:playlist` | Video playlist management and playback integration |
+| `:feature:network` | Network share discovery, connection management, and streaming |
 
-## Contributing
+---
 
-Contributions are welcome!
+## Developer Documentation & Build
 
-### Developer documentation
+### Prerequisites
+- Android Studio with **Android SDK Platform 37** (`compileSdk = 37`, `targetSdk = 37`, `minSdk = 24`)
+- **JDK 17+** (Gradle toolchain configured for JVM 17)
 
-- [Runtime decoder switching](feature/player/DECODER_SWITCHING.md)
+### Common Commands
+```bash
+# Build debug APKs
+./gradlew assembleDebug
 
-### Translating
+# Install debug build on a connected device or emulator
+./gradlew :app:installDebug
 
-You can help translate Next Player on [Hosted Weblate](https://hosted.weblate.org/engage/next-player/).
+# Run unit and Robolectric tests
+./gradlew test
 
-[![Translate status](https://hosted.weblate.org/widgets/next-player/-/multi-auto.svg)](https://hosted.weblate.org/engage/next-player/)
+# Check Kotlin formatting (ktlint)
+./gradlew ktlintCheck
+```
 
-## Credits
+### Further Reference
+- [Player intent API reference](PLAYER_API.md) — `VIEW` intent extras and playback result contract
+- [Runtime decoder switching](feature/player/DECODER_SWITCHING.md) — Decoder switching lifecycle and recovery notes
 
-### Open Source Projects
-
-- [Findroid](https://github.com/jarnedemeulemeester/findroid)
-- [Just (Video) Player](https://github.com/moneytoo/Player)
-- [LibreTube](https://github.com/libre-tube/LibreTube)
-- [ReadYou](https://github.com/Ashinch/ReadYou)
-- [Seal](https://github.com/JunkFood02/Seal)
-- ...
-
-### Special Thanks
-
-[<img src="https://hosted.weblate.org/widgets/next-player/-/287x66-white.png"  width="200"/>](https://hosted.weblate.org/engage/next-player/)
-
-Thanks to **Weblate** for providing free hosting for the project.
+---
 
 ## License
 
-Next Player is licensed under the GNU General Public License v3.0. See the [LICENSE](LICENSE) file for more information.
+MXPro is built on open-source software including **AndroidX Media3** and **NextLib** (`nextlib-media3ext`, `nextlib-mediainfo`), licensed under the **GNU General Public License v3.0 (GPLv3)**. See [LICENSE](LICENSE) for details.

@@ -1,3 +1,5 @@
+import java.io.File
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -7,6 +9,13 @@ plugins {
     alias(libs.plugins.koin.compiler)
 }
 
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.exists()) {
+        keystorePropertiesFile.inputStream().use(::load)
+    }
+}
+
 android {
     namespace = "dev.anilbeesetti.nextplayer"
 
@@ -14,9 +23,9 @@ android {
     defaultConfig {
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        applicationId = "dev.anilbeesetti.nextplayer"
-        versionCode = 78
-        versionName = "0.21.0"
+        applicationId = "com.virtuallabs.mxpro"
+        versionCode = 100
+        versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         testInstrumentationRunnerArguments["clearPackageData"] = "true"
     }
@@ -36,10 +45,32 @@ android {
         targetCompatibility = JavaVersion.toVersion(libs.versions.android.jvm.get().toInt())
     }
 
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("${project.rootDir}/app/debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+
+        create("release") {
+            val storeFilePath = keystoreProperties.getProperty("storeFile")
+            if (!storeFilePath.isNullOrBlank()) {
+                storeFile = rootProject.file(storeFilePath)
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         getByName("release") {
             isMinifyEnabled = true
             isShrinkResources = true
+            if (keystorePropertiesFile.exists()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
@@ -56,15 +87,6 @@ android {
             signingConfig = signingConfigs.getByName("debug")
             applicationIdSuffix = ".release"
             matchingFallbacks.add("release")
-        }
-    }
-
-    signingConfigs {
-        getByName("debug") {
-            storeFile = file("${project.rootDir}/app/debug.keystore")
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
         }
     }
 
@@ -113,6 +135,7 @@ dependencies {
 
     implementation(project(":core:common"))
     implementation(project(":core:data"))
+    implementation(project(":core:domain"))
     implementation(project(":core:media"))
     implementation(project(":core:model"))
     implementation(project(":core:ui"))
@@ -143,6 +166,7 @@ dependencies {
 
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
+    implementation(libs.reorderable)
 
     // Koin
     implementation(libs.koin.android)
@@ -150,6 +174,13 @@ dependencies {
     implementation(libs.koin.compose.viewmodel)
 
     implementation(libs.accompanist.permissions)
+
+    implementation(libs.androidx.camera.core)
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.view)
+    implementation(libs.androidx.documentfile)
+    implementation(libs.zxing.core)
 
     implementation(libs.github.anilbeesetti.nextlib.mediainfo)
 
@@ -173,3 +204,87 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.testManifest)
 }
+
+fun registerCopyApkTask(buildTypeName: String) {
+    val capitalized = buildTypeName.replaceFirstChar { it.uppercase() }
+    val versionName = android.defaultConfig.versionName ?: "0.21.0"
+    val apkDir = layout.buildDirectory.dir("outputs/apk/$buildTypeName")
+    val rootProjectDir = rootProject.projectDir
+    val taskName = "copy${capitalized}Apk"
+
+    tasks.register(taskName) {
+        doLast {
+            val dir = apkDir.get().asFile
+            val apkFiles = dir.listFiles { file ->
+                file.isFile && file.extension.equals(
+                    "apk",
+                    ignoreCase = true,
+                )
+            }?.toList().orEmpty()
+            val sourceApk = apkFiles.firstOrNull {
+                it.name.contains(
+                    "universal",
+                    ignoreCase = true,
+                )
+            } ?: apkFiles.maxByOrNull { it.length() }
+            if (sourceApk == null || !sourceApk.exists()) {
+                println("MXPro APK copy skipped: no APK found in ${dir.absolutePath}")
+                return@doLast
+            }
+            val destFile = File(
+                rootProjectDir,
+                "MXPro-v$versionName-$buildTypeName.apk",
+            )
+            sourceApk.copyTo(
+                destFile,
+                overwrite = true,
+            )
+            println("MXPro APK copied to: ${destFile.absolutePath}")
+        }
+    }
+
+    tasks.matching { it.name == "assemble$capitalized" }.configureEach {
+        finalizedBy(taskName)
+    }
+}
+
+fun registerCopyAabTask() {
+    val versionName = android.defaultConfig.versionName ?: "1.0.0"
+    val bundleDir = layout.buildDirectory.dir("outputs/bundle/release")
+    val rootProjectDir = rootProject.projectDir
+    val taskName = "copyReleaseAab"
+
+    tasks.register(taskName) {
+        doLast {
+            val dir = bundleDir.get().asFile
+            val aabFiles = dir.listFiles { file ->
+                file.isFile && file.extension.equals(
+                    "aab",
+                    ignoreCase = true,
+                )
+            }?.toList().orEmpty()
+            val sourceAab = aabFiles.maxByOrNull { it.length() }
+            if (sourceAab == null || !sourceAab.exists()) {
+                println("MXPro AAB copy skipped: no AAB found in ${dir.absolutePath}")
+                return@doLast
+            }
+            val destFile = File(
+                rootProjectDir,
+                "MXPro-v$versionName-release.aab",
+            )
+            sourceAab.copyTo(
+                destFile,
+                overwrite = true,
+            )
+            println("MXPro AAB copied to: ${destFile.absolutePath}")
+        }
+    }
+
+    tasks.matching { it.name == "bundleRelease" }.configureEach {
+        finalizedBy(taskName)
+    }
+}
+
+registerCopyApkTask(buildTypeName = "debug")
+registerCopyApkTask(buildTypeName = "release")
+registerCopyAabTask()

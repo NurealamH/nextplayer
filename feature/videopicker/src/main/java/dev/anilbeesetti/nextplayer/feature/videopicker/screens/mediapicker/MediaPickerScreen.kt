@@ -117,6 +117,7 @@ import dev.anilbeesetti.nextplayer.core.ui.preview.DayNightPreview
 import dev.anilbeesetti.nextplayer.core.ui.preview.VideoPickerPreviewParameterProvider
 import dev.anilbeesetti.nextplayer.core.ui.theme.NextPlayerTheme
 import dev.anilbeesetti.nextplayer.feature.videopicker.composables.CenterCircularProgressBar
+import dev.anilbeesetti.nextplayer.feature.videopicker.composables.FolderInfoDialog
 import dev.anilbeesetti.nextplayer.feature.videopicker.composables.MediaInfoDialog
 import dev.anilbeesetti.nextplayer.feature.videopicker.composables.MediaView
 import dev.anilbeesetti.nextplayer.feature.videopicker.composables.NoVideosFound
@@ -230,7 +231,7 @@ internal fun MediaPickerScreenContent(
         topBar = {
             NextTopAppBar(
                 title = {
-                    val titleText = (state.folderName ?: stringResource(R.string.app_name))
+                    val titleText = (state.folderName ?: stringResource(R.string.folders))
                         .takeIf { !selectionManager.isInSelectionMode } ?: ""
                     Text(
                         text = titleText,
@@ -319,6 +320,36 @@ internal fun MediaPickerScreenContent(
                                 contentDescription = stringResource(id = R.string.search),
                             )
                         }
+                        val nextLayoutMode = if (
+                            state.preferences.mediaLayoutMode == MediaLayoutMode.LIST
+                        ) {
+                            MediaLayoutMode.GRID
+                        } else {
+                            MediaLayoutMode.LIST
+                        }
+                        IconButton(
+                            onClick = {
+                                onAction(
+                                    MediaPickerAction.UpdateMenu(
+                                        state.preferences.copy(mediaLayoutMode = nextLayoutMode),
+                                    ),
+                                )
+                            },
+                            modifier = topBarDownModifier.tvFocusRing(isTv = isTv),
+                        ) {
+                            Icon(
+                                imageVector = if (
+                                    state.preferences.mediaLayoutMode == MediaLayoutMode.LIST
+                                ) {
+                                    NextIcons.GridView
+                                } else {
+                                    NextIcons.ViewList
+                                },
+                                contentDescription = stringResource(
+                                    id = R.string.toggle_layout_mode,
+                                ),
+                            )
+                        }
                         IconButton(
                             onClick = { showQuickSettingsDialog = true },
                             modifier = topBarDownModifier.tvFocusRing(isTv = isTv),
@@ -348,7 +379,7 @@ internal fun MediaPickerScreenContent(
                         selectionManager.selectionItems.isNotEmpty(),
                 contentFocusRequester = focusState.requester,
                 showRenameAction = selectionManager.isSingleVideoSelected,
-                showInfoAction = selectionManager.isSingleVideoSelected,
+                showInfoAction = selectionManager.isSingleItemSelected,
                 showHideAction = selectionManager.selectionItems.isNotEmpty(),
                 onPlayAction = {
                     onAction(MediaPickerAction.PlaySelectedItems(selectionManager.selectionItems))
@@ -366,16 +397,30 @@ internal fun MediaPickerScreenContent(
                     showRenameActionFor = video
                 },
                 onInfoAction = {
-                    val selectedVideo =
+                    val selectedItem =
                         selectionManager.selectionItems.firstOrNull()
                             ?: return@SelectionActionsSheet
-                    val video = (state.mediaDataState as? DataState.Success)?.value?.videos
-                        ?.find { it.uriString == selectedVideo.id } ?: return@SelectionActionsSheet
-                    onAction(MediaPickerAction.ShowMediaInfo(video = video))
+                    val mediaData = (state.mediaDataState as? DataState.Success)?.value
+                    when (selectedItem) {
+                        is SelectionItem.Video -> {
+                            val video = mediaData?.videos
+                                ?.find { it.uriString == selectedItem.uriString }
+                                ?: return@SelectionActionsSheet
+                            onAction(MediaPickerAction.ShowMediaInfo(video = video))
+                        }
+
+                        is SelectionItem.Folder -> {
+                            val folder = mediaData?.folders
+                                ?.find { it.path == selectedItem.path }
+                                ?: return@SelectionActionsSheet
+                            onAction(MediaPickerAction.ShowFolderInfo(folder = folder))
+                        }
+                    }
                     selectionManager.exitSelectionMode()
                 },
                 onShareAction = {
                     onAction(MediaPickerAction.ShareSelectedItems(selectionManager.selectionItems))
+                    selectionManager.exitSelectionMode()
                 },
                 onCopyAction = {
                     onAction(MediaPickerAction.CopySelectedItems(selectionManager.selectionItems))
@@ -446,8 +491,10 @@ internal fun MediaPickerScreenContent(
                         val updatedScaffoldPadding = scaffoldPadding.copy(
                             top = 0.dp,
                             start = 0.dp,
-                            bottom =
-                                scaffoldPadding.calculateBottomPadding() + navigationBottomPadding,
+                            bottom = maxOf(
+                                scaffoldPadding.calculateBottomPadding(),
+                                navigationBottomPadding,
+                            ) + 16.dp,
                         )
                         val mediaHolder = state.mediaDataState.value
                         if (mediaHolder == null ||
@@ -519,6 +566,13 @@ internal fun MediaPickerScreenContent(
         MediaInfoDialog(
             mediaInfo = mediaInfo,
             onDismiss = { onAction(MediaPickerAction.DismissMediaInfo) },
+        )
+    }
+
+    state.folderInfo?.let { folder ->
+        FolderInfoDialog(
+            folder = folder,
+            onDismiss = { onAction(MediaPickerAction.DismissFolderInfo) },
         )
     }
 

@@ -25,12 +25,14 @@ fun NavBackStack<NavKey>.navigateToPlaylistDetail(playlistId: Long) {
 }
 
 fun EntryProviderScope<NavKey>.playlistListEntry(
+    onNavigateUp: () -> Unit,
     onPlaylistClick: (Long) -> Unit,
     onSettingsClick: () -> Unit,
     onAddToHomeScreen: ((PlaylistSummary) -> Unit)? = null,
 ) {
     entry<PlaylistListRoute> {
         val output = PlaylistListViewModel.Output(
+            navigateUp = onNavigateUp,
             openPlaylist = onPlaylistClick,
             openSettings = onSettingsClick,
         )

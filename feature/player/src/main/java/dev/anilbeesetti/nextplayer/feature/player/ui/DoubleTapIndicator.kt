@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -41,6 +42,49 @@ import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun DoubleTapIndicator(modifier: Modifier = Modifier, tapGestureState: TapGestureState) {
+    val centerAction = tapGestureState.centerPlayPauseAction
+    if (centerAction != null) {
+        val scale = remember(centerAction) { Animatable(0.75f) }
+        val alpha = remember(centerAction) { Animatable(1f) }
+        LaunchedEffect(centerAction) {
+            scale.animateTo(
+                targetValue = 1.15f,
+                animationSpec = tween(durationMillis = 250),
+            )
+            alpha.animateTo(
+                targetValue = 0f,
+                animationSpec = tween(durationMillis = 400),
+            )
+        }
+        Box(
+            modifier = modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(72.dp)
+                    .graphicsLayer {
+                        scaleX = scale.value
+                        scaleY = scale.value
+                        this.alpha = alpha.value
+                    }
+                    .clip(CircleShape)
+                    .background(Color.Black.copy(alpha = 0.6f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painter = painterResource(
+                        if (centerAction) R.drawable.ic_play else R.drawable.ic_pause,
+                    ),
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(36.dp),
+                )
+            }
+        }
+        return
+    }
+
     if (tapGestureState.seekMillis == 0L) return
     Box(
         modifier = modifier.fillMaxSize(),

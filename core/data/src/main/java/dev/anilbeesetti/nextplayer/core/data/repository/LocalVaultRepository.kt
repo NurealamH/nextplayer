@@ -268,6 +268,7 @@ class LocalVaultRepository(
         val resolver = context.contentResolver
         val mimeType = MimeTypeMap.getSingleton()
             .getMimeTypeFromExtension(File(entity.vaultPath).extension.lowercase()) ?: "video/*"
+        val isAudio = mimeType.startsWith("audio/")
 
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
             val values = ContentValues().apply {
@@ -284,9 +285,14 @@ class LocalVaultRepository(
                     entity.originalPath,
                 )
             }
+            val legacyCollection = if (isAudio) {
+                MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
+            } else {
+                MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+            }
             val uri = runCatching {
                 resolver.insert(
-                    MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+                    legacyCollection,
                     values,
                 )
             }.getOrNull()
@@ -298,11 +304,16 @@ class LocalVaultRepository(
             }
         }
 
-        val collection = MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        val collection = if (isAudio) {
+            MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        } else {
+            MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        }
+        val fallbackDir = if (isAudio) DEFAULT_AUDIO_RESTORE_DIR else DEFAULT_RESTORE_DIR
         val originalDir = relativePathFor(entity.originalPath)
         val candidateDirs = listOfNotNull(
             originalDir,
-            DEFAULT_RESTORE_DIR,
+            fallbackDir,
         ).distinct()
 
         return candidateDirs.firstNotNullOfOrNull { relativePath ->
@@ -418,5 +429,6 @@ class LocalVaultRepository(
 
         /** Fallback folder for videos whose original location MediaStore won't accept. */
         private val DEFAULT_RESTORE_DIR = Environment.DIRECTORY_MOVIES + "/"
+        private val DEFAULT_AUDIO_RESTORE_DIR = Environment.DIRECTORY_MUSIC + "/"
     }
 }

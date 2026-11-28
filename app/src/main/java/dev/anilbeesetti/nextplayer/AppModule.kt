@@ -8,11 +8,15 @@ import coil3.request.CachePolicy
 import coil3.request.crossfade
 import dev.anilbeesetti.nextplayer.core.common.di.DispatchersModule
 import dev.anilbeesetti.nextplayer.core.data.DataModule
+import dev.anilbeesetti.nextplayer.core.data.repository.AudioPlaylistRepository
+import dev.anilbeesetti.nextplayer.core.data.repository.MusicPlaybackManager
 import dev.anilbeesetti.nextplayer.core.data.repository.PreferencesRepository
 import dev.anilbeesetti.nextplayer.core.model.ThumbnailGenerationStrategy
+import dev.anilbeesetti.nextplayer.feature.music.MusicModule
 import dev.anilbeesetti.nextplayer.feature.network.NetworkModule
 import dev.anilbeesetti.nextplayer.feature.player.PlayerModule
 import dev.anilbeesetti.nextplayer.feature.playlist.PlaylistModule
+import dev.anilbeesetti.nextplayer.feature.share.ShareModule
 import dev.anilbeesetti.nextplayer.feature.videopicker.VideoPickerModule
 import dev.anilbeesetti.nextplayer.settings.SettingsModule
 import okio.FileSystem
@@ -25,10 +29,12 @@ import org.koin.core.annotation.Single
     includes = [
         DispatchersModule::class,
         DataModule::class,
+        MusicModule::class,
         NetworkModule::class,
         PlaylistModule::class,
         PlayerModule::class,
         SettingsModule::class,
+        ShareModule::class,
         VideoPickerModule::class,
     ],
 )
@@ -36,8 +42,15 @@ import org.koin.core.annotation.Single
 class AppModule {
 
     @KoinViewModel
-    fun provideMainViewModel(preferencesRepository: PreferencesRepository) =
-        MainViewModel(preferencesRepository = preferencesRepository)
+    fun provideMainViewModel(
+        preferencesRepository: PreferencesRepository,
+        musicPlaybackManager: MusicPlaybackManager,
+        audioPlaylistRepository: AudioPlaylistRepository,
+    ) = MainViewModel(
+        preferencesRepository = preferencesRepository,
+        musicPlaybackManager = musicPlaybackManager,
+        audioPlaylistRepository = audioPlaylistRepository,
+    )
 
     @Single
     fun provideImageLoader(

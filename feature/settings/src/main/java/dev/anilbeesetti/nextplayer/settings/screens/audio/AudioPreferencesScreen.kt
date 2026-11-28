@@ -118,6 +118,13 @@ private fun AudioPreferencesScreenContent(
                     isFirstItem = true,
                 )
                 PreferenceSwitch(
+                    title = stringResource(id = R.string.background_play),
+                    description = stringResource(id = R.string.background_play_description),
+                    icon = NextIcons.Headset,
+                    isChecked = state.preferences.autoBackgroundPlay,
+                    onClick = { onAction(AudioPreferencesUiEvent.ToggleAutoBackgroundPlay) },
+                )
+                PreferenceSwitch(
                     title = stringResource(R.string.require_audio_focus),
                     description = stringResource(R.string.require_audio_focus_desc),
                     icon = NextIcons.Focus,
@@ -144,6 +151,13 @@ private fun AudioPreferencesScreenContent(
                     icon = NextIcons.VolumeUp,
                     isChecked = state.preferences.enableVolumeBoost,
                     onClick = { onAction(AudioPreferencesUiEvent.ToggleVolumeBoost) },
+                )
+                PreferenceSwitch(
+                    title = stringResource(id = R.string.fade_on_start_seek),
+                    description = stringResource(id = R.string.fade_on_start_seek_desc),
+                    icon = NextIcons.GraphicEq,
+                    isChecked = state.preferences.fadeOnStartOrSeek,
+                    onClick = { onAction(AudioPreferencesUiEvent.ToggleFadeOnStartOrSeek) },
                     isLastItem = true,
                 )
             }

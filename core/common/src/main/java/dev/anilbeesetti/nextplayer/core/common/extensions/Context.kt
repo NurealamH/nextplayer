@@ -33,6 +33,7 @@ import kotlinx.coroutines.withContext
 import org.mozilla.universalchardet.UniversalDetector
 
 val VIDEO_COLLECTION_URI: Uri = MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+val AUDIO_COLLECTION_URI: Uri = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
 
 private var isTelevisionCache: Boolean? = null
 

@@ -93,7 +93,14 @@ fun PlayerGestures(
                     if (pictureInPictureState.isInPictureInPictureMode) return@pointerInput
 
                     detectTapGestures(
-                        onTap = {
+                        onTap = { offset ->
+                            if (controlsVisibilityState.controlsLocked) {
+                                controlsVisibilityState.onLockedScreenTap(
+                                    x = offset.x,
+                                    y = offset.y,
+                                )
+                                return@detectTapGestures
+                            }
                             if (tapGestureState.seekMillis != 0L) return@detectTapGestures
                             controlsVisibilityState.toggleControlsVisibility()
                         },

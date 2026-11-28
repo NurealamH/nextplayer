@@ -36,7 +36,11 @@ class PlaylistListViewModel(
     @InjectedParam internal var output: Output,
 ) : MviViewModel<PlaylistListUiState, PlaylistUiAction>() {
 
-    data class Output(val openPlaylist: (Long) -> Unit, val openSettings: () -> Unit)
+    data class Output(
+        val navigateUp: () -> Unit,
+        val openPlaylist: (Long) -> Unit,
+        val openSettings: () -> Unit,
+    )
 
     private var linkedCreationJob: Job? = null
 
@@ -58,6 +62,8 @@ class PlaylistListViewModel(
             is PlaylistUiAction.Synchronize -> synchronize()
 
             is PlaylistUiAction.CreateM3UFile -> createM3UFile(action.uri)
+
+            is PlaylistUiAction.OnNavigateUp -> output.navigateUp()
 
             is PlaylistUiAction.OnSettingsClick -> output.openSettings()
 
@@ -305,6 +311,7 @@ sealed interface PlaylistUiAction {
     data object Synchronize : PlaylistUiAction
     data class CreateM3UFile(val uri: Uri) : PlaylistUiAction
 
+    data object OnNavigateUp : PlaylistUiAction
     data object OnSettingsClick : PlaylistUiAction
     data class OnPlaylistClick(val playlist: PlaylistSummary) : PlaylistUiAction
     data object ShowCreationChooser : PlaylistUiAction

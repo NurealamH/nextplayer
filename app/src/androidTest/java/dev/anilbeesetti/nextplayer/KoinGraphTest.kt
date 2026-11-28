@@ -128,6 +128,10 @@ class KoinGraphTest {
                         openSettings = {},
                         openTrash = {},
                         openVault = {},
+                        openPlaylists = {},
+                        openNetwork = {},
+                        openDownloads = {},
+                        openMxShare = {},
                     ),
                 )
                 viewModel<TrashViewModel>(

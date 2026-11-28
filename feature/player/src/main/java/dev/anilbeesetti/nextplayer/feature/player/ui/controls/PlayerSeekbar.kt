@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
@@ -48,6 +49,8 @@ import androidx.media3.extractor.metadata.Chapter
 import dev.anilbeesetti.nextplayer.feature.player.LocalUseMaterialYouControls
 import dev.anilbeesetti.nextplayer.feature.player.state.currentChapterIndex
 
+private val AB_LOOP_MARKER_COLOR = Color(0xFFFFCA28)
+
 @OptIn(
     ExperimentalMaterial3Api::class,
     UnstableApi::class,
@@ -58,6 +61,8 @@ internal fun PlayerSeekbar(
     position: Float,
     duration: Float,
     chapters: List<Chapter>,
+    abLoopStartMs: Long? = null,
+    abLoopEndMs: Long? = null,
     onSeek: (Float) -> Unit,
     onSeekFinished: () -> Unit,
 ) {
@@ -101,6 +106,8 @@ internal fun PlayerSeekbar(
                 modifier = focusModifier,
                 isFocused = isFocused,
                 chapters = chapters,
+                abLoopStartMs = abLoopStartMs,
+                abLoopEndMs = abLoopEndMs,
                 value = position,
                 valueRange = 0f..(duration.takeIf { it > 0 } ?: 0f),
                 onValueChange = onValueChange,
@@ -111,6 +118,8 @@ internal fun PlayerSeekbar(
                 modifier = focusModifier,
                 isFocused = isFocused,
                 chapters = chapters,
+                abLoopStartMs = abLoopStartMs,
+                abLoopEndMs = abLoopEndMs,
                 value = position,
                 valueRange = 0f..(duration.takeIf { it > 0 } ?: 0f),
                 onValueChange = onValueChange,
@@ -131,6 +140,8 @@ private fun MaterialYouSlider(
     onValueChangeFinished: () -> Unit,
     isFocused: Boolean = false,
     chapters: List<Chapter> = emptyList(),
+    abLoopStartMs: Long? = null,
+    abLoopEndMs: Long? = null,
 ) {
     val primaryColor = MaterialTheme.colorScheme.primary
     val interactionSource = remember { MutableInteractionSource() }
@@ -163,6 +174,11 @@ private fun MaterialYouSlider(
                     .chapterGaps(
                         chapters = chapters,
                         valueRange.endInclusive,
+                    )
+                    .abLoopMarkers(
+                        duration = valueRange.endInclusive,
+                        startMs = abLoopStartMs,
+                        endMs = abLoopEndMs,
                     ),
             ) {
                 val min = sliderState.valueRange.start
@@ -310,6 +326,8 @@ private fun SimpleSlider(
     onValueChangeFinished: () -> Unit,
     isFocused: Boolean = false,
     chapters: List<Chapter> = emptyList(),
+    abLoopStartMs: Long? = null,
+    abLoopEndMs: Long? = null,
 ) {
     val thumbSize by animateDpAsState(
         targetValue = if (isFocused) 22.dp else 16.dp,
@@ -351,6 +369,11 @@ private fun SimpleSlider(
                     .chapterGaps(
                         chapters = chapters,
                         valueRange.endInclusive,
+                    )
+                    .abLoopMarkers(
+                        duration = valueRange.endInclusive,
+                        startMs = abLoopStartMs,
+                        endMs = abLoopEndMs,
                     )
                     .clip(MaterialTheme.shapes.extraSmall)
                     .background(Color.White.copy(alpha = 0.5f)),
@@ -394,4 +417,64 @@ private fun Modifier.chapterGaps(chapters: List<Chapter>, duration: Float): Modi
                 ClipOp.Difference,
             ) { this@onDrawWithContent.drawContent() }
         }
+    }
+
+private fun Modifier.abLoopMarkers(duration: Float, startMs: Long?, endMs: Long?): Modifier =
+    drawWithContent {
+        drawContent()
+        if (duration <= 0f || startMs == null) return@drawWithContent
+        val startFraction = (startMs / duration).coerceIn(
+            0f,
+            1f,
+        )
+        val startX = size.width * startFraction
+        val markerWidth = 2.5.dp.toPx()
+
+        if (endMs != null && endMs > startMs) {
+            val endFraction = (endMs / duration).coerceIn(
+                0f,
+                1f,
+            )
+            val endX = size.width * endFraction
+            drawRect(
+                color = AB_LOOP_MARKER_COLOR.copy(alpha = 0.45f),
+                topLeft = Offset(
+                    x = startX,
+                    y = 0f,
+                ),
+                size = Size(
+                    width = (endX - startX).coerceAtLeast(markerWidth),
+                    height = size.height,
+                ),
+            )
+            drawRect(
+                color = AB_LOOP_MARKER_COLOR,
+                topLeft = Offset(
+                    x = (endX - markerWidth / 2f).coerceIn(
+                        0f,
+                        size.width - markerWidth,
+                    ),
+                    y = -2.dp.toPx(),
+                ),
+                size = Size(
+                    width = markerWidth,
+                    height = size.height + 4.dp.toPx(),
+                ),
+            )
+        }
+
+        drawRect(
+            color = AB_LOOP_MARKER_COLOR,
+            topLeft = Offset(
+                x = (startX - markerWidth / 2f).coerceIn(
+                    0f,
+                    size.width - markerWidth,
+                ),
+                y = -2.dp.toPx(),
+            ),
+            size = Size(
+                width = markerWidth,
+                height = size.height + 4.dp.toPx(),
+            ),
+        )
     }

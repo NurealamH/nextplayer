@@ -15,7 +15,11 @@ import dev.anilbeesetti.nextplayer.feature.videopicker.navigation.navigateToVaul
 import dev.anilbeesetti.nextplayer.feature.videopicker.navigation.searchEntry
 import dev.anilbeesetti.nextplayer.settings.navigation.navigateToSettings
 
-fun EntryProviderScope<NavKey>.mediaNavGraph(context: Context, backStack: NavBackStack<NavKey>) {
+fun EntryProviderScope<NavKey>.mediaNavGraph(
+    context: Context,
+    backStack: NavBackStack<NavKey>,
+    onShareVideos: (List<Uri>) -> Unit = {},
+) {
     mediaPickerEntry(
         onNavigateUp = { backStack.removeLastIfNotRoot() },
         onPlayVideo = { uri -> context.startPlayback(uri = uri) },
@@ -24,6 +28,7 @@ fun EntryProviderScope<NavKey>.mediaNavGraph(context: Context, backStack: NavBac
         onSettingsClick = backStack::navigateToSettings,
         onSearchClick = backStack::navigateToSearch,
         onVaultClick = backStack::navigateToVault,
+        onShareVideos = onShareVideos,
     )
 
     searchEntry(

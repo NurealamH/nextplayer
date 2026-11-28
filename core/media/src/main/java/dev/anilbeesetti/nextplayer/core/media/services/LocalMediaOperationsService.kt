@@ -96,15 +96,44 @@ class LocalMediaOperationsService(private val context: Context) : MediaOperation
     }
 
     override suspend fun shareMedia(uris: List<Uri>) {
-        val intent = Intent.createChooser(
+        shareWithMimeType(
+            uris = uris,
+            mimeType = "video/*",
+        )
+    }
+
+    override suspend fun shareAudio(uris: List<Uri>) {
+        shareWithMimeType(
+            uris = uris,
+            mimeType = "audio/*",
+        )
+    }
+
+    private fun shareWithMimeType(uris: List<Uri>, mimeType: String) {
+        if (uris.isEmpty()) return
+        val shareIntent = if (uris.size == 1) {
             Intent().apply {
-                type = "video/*"
+                type = mimeType
+                action = Intent.ACTION_SEND
+                putExtra(
+                    Intent.EXTRA_STREAM,
+                    uris.first(),
+                )
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+        } else {
+            Intent().apply {
+                type = mimeType
                 action = Intent.ACTION_SEND_MULTIPLE
                 putParcelableArrayListExtra(
                     Intent.EXTRA_STREAM,
                     ArrayList(uris),
                 )
-            },
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+        }
+        val intent = Intent.createChooser(
+            shareIntent,
             null,
         )
         activity.startActivity(intent)

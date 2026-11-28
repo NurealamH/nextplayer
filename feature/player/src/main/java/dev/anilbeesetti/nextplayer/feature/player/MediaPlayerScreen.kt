@@ -78,6 +78,7 @@ internal fun MediaPlayerContent(
         rememberVolumeState(
             player = player,
             showVolumePanelIfHeadsetIsOn = playerPreferences.showSystemVolumePanel,
+            enableVolumeBoost = playerPreferences.enableVolumeBoost,
         )
     } else {
         null
@@ -198,6 +199,8 @@ internal fun MediaPlayerContent(
                     useMaterialYouControls = playerPreferences.useMaterialYouControls,
                     controlsVisible = controlsVisibilityState.controlsVisible &&
                         !controlsVisibilityState.controlsLocked,
+                    textColor = playerPreferences.subtitleTextColor,
+                    backgroundColor = playerPreferences.subtitleBackgroundColor,
                 ),
             )
             if (volumeAndBrightnessGestureState != null) {

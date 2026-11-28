@@ -32,6 +32,10 @@ class SelectionManager(
             selectionItems.first() is SelectionItem.Video
     }
 
+    val isSingleItemSelected: Boolean by derivedStateOf {
+        selectionItems.size == 1
+    }
+
     fun toggleFolderSelection(folder: Folder) {
         val selectedFolder = selectionItems.find { it.id == folder.path }
         selectionItems = if (selectedFolder != null) {

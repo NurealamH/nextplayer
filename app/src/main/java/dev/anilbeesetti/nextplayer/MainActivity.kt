@@ -4,6 +4,7 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
+import android.os.Environment
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -17,6 +18,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -25,6 +27,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -71,6 +74,11 @@ import dev.anilbeesetti.nextplayer.core.ui.components.LocalTopLevelFabSetter
 import dev.anilbeesetti.nextplayer.core.ui.components.TopLevelFabState
 import dev.anilbeesetti.nextplayer.core.ui.components.thenIf
 import dev.anilbeesetti.nextplayer.core.ui.theme.NextPlayerTheme
+import dev.anilbeesetti.nextplayer.feature.music.MusicMiniPlayerBar
+import dev.anilbeesetti.nextplayer.feature.music.musicNavGraph
+import dev.anilbeesetti.nextplayer.feature.share.navigation.mxShareNavGraph
+import dev.anilbeesetti.nextplayer.feature.share.navigation.navigateToMxShare
+import dev.anilbeesetti.nextplayer.feature.videopicker.navigation.MediaPickerRoute
 import dev.anilbeesetti.nextplayer.navigation.NextNavigationBar
 import dev.anilbeesetti.nextplayer.navigation.NextNavigationRail
 import dev.anilbeesetti.nextplayer.navigation.TopLevelDestination
@@ -83,6 +91,7 @@ import dev.anilbeesetti.nextplayer.navigation.networkNavGraph
 import dev.anilbeesetti.nextplayer.navigation.openPlaylist
 import dev.anilbeesetti.nextplayer.navigation.playlistNavGraph
 import dev.anilbeesetti.nextplayer.navigation.rememberTopLevelNavState
+import dev.anilbeesetti.nextplayer.navigation.removeLastIfNotRoot
 import dev.anilbeesetti.nextplayer.navigation.settingsNavGraph
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -96,7 +105,7 @@ class MainActivity : FragmentActivity() {
     private val viewModel: MainViewModel by viewModel()
 
     private var pendingPlaylistId by mutableStateOf<Long?>(value = null)
-    private var darkSystemBars = false
+    private var darkSystemBars = true
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -134,6 +143,8 @@ class MainActivity : FragmentActivity() {
 
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
+            val musicPlaybackState by viewModel.musicPlaybackState.collectAsStateWithLifecycle()
+            val favoriteAudioUris by viewModel.favoriteAudioUris.collectAsStateWithLifecycle()
             val shouldUseDarkTheme = shouldUseDarkTheme(state = state)
 
             LaunchedEffect(key1 = shouldUseDarkTheme) {
@@ -166,30 +177,55 @@ class MainActivity : FragmentActivity() {
                     }
 
                     val mediaStack = navState.backStacks.getValue(TopLevelDestination.MEDIA.route)
-                    val playlistStack = navState.backStacks.getValue(
-                        TopLevelDestination.PLAYLISTS.route,
-                    )
-                    val networkStack = navState.backStacks.getValue(
-                        TopLevelDestination.NETWORK.route,
-                    )
+                    val musicStack = navState.backStacks.getValue(TopLevelDestination.MUSIC.route)
                     val moreStack = navState.backStacks.getValue(TopLevelDestination.MORE.route)
 
                     val provider = entryProvider {
                         mediaNavGraph(
                             context = this@MainActivity,
                             backStack = mediaStack,
+                            onShareVideos = { uris ->
+                                mediaStack.navigateToMxShare(
+                                    uris = uris,
+                                    mimeType = "video/*",
+                                )
+                            },
+                        )
+                        musicNavGraph(
+                            backStack = musicStack,
+                            onShareAudio = { uris ->
+                                musicStack.navigateToMxShare(
+                                    uris = uris,
+                                    mimeType = "audio/*",
+                                )
+                            },
                         )
                         playlistNavGraph(
                             context = this@MainActivity,
-                            backStack = playlistStack,
+                            backStack = moreStack,
                         )
                         networkNavGraph(
                             context = this@MainActivity,
-                            backStack = networkStack,
+                            backStack = moreStack,
                         )
                         moreNavGraph(
                             context = this@MainActivity,
                             backStack = moreStack,
+                            onDownloadsClick = {
+                                val downloadsPath = Environment.getExternalStoragePublicDirectory(
+                                    Environment.DIRECTORY_DOWNLOADS,
+                                ).path
+                                mediaStack.clear()
+                                mediaStack.add(TopLevelDestination.MEDIA.route)
+                                mediaStack.add(MediaPickerRoute(folderId = downloadsPath))
+                                navState.switchTo(TopLevelDestination.MEDIA.route)
+                            },
+                            onMxShareClick = {
+                                moreStack.navigateToMxShare()
+                            },
+                        )
+                        mxShareNavGraph(
+                            onNavigateUp = { navState.currentStack.removeLastIfNotRoot() },
                         )
                         settingsNavGraph(backStack = navState.currentStack)
                     }
@@ -201,6 +237,24 @@ class MainActivity : FragmentActivity() {
                         state = navState,
                         fabStates = topLevelFabStates,
                         showBottomBar = showTopLevelBottomBar,
+                        miniPlayer = {
+                            MusicMiniPlayerBar(
+                                playbackState = musicPlaybackState,
+                                favoriteUris = favoriteAudioUris,
+                                onTogglePlayPause = viewModel::toggleMusicPlayPause,
+                                onSkipNext = viewModel::skipToNextMusic,
+                                onSkipPrevious = viewModel::skipToPreviousMusic,
+                                onSeekTo = viewModel::seekMusicTo,
+                                onToggleShuffle = viewModel::toggleMusicShuffle,
+                                onCycleRepeatMode = viewModel::cycleMusicRepeatMode,
+                                onSelectSleepTimer = viewModel::setMusicSleepTimer,
+                                onToggleFavorite = viewModel::toggleMusicFavorite,
+                                onJumpToQueueIndex = viewModel::jumpToMusicQueueIndex,
+                                onRemoveFromQueue = viewModel::removeFromMusicQueue,
+                                onMoveQueueItem = viewModel::moveMusicQueueItem,
+                                onStop = viewModel::stopMusic,
+                            )
+                        },
                     ) { layoutPaddingValues ->
                         val railPadding = layoutPaddingValues.calculateStartPadding(
                             LocalLayoutDirection.current,
@@ -278,6 +332,7 @@ fun NavigationLayout(
     state: TopLevelNavState,
     fabStates: SnapshotStateMap<String, TopLevelFabState>,
     showBottomBar: Boolean,
+    miniPlayer: @Composable () -> Unit = {},
     windowSizeClass: WindowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass,
     content: @Composable (PaddingValues) -> Unit,
 ) {
@@ -295,25 +350,39 @@ fun NavigationLayout(
     val selectedFabState = state.destinations[state.selectedIndex].fabKey?.let(
         block = fabStates::get,
     )
-    var displayedFabState by remember { mutableStateOf<TopLevelFabState?>(value = null) }
-    LaunchedEffect(key1 = selectedFabState) { selectedFabState?.let { displayedFabState = it } }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
             modifier = modifier,
             bottomBar = {
-                AnimatedVisibility(
-                    visible = showNavigation && showBottomBar,
-                    enter = fadeIn() + slideInVertically { it },
-                    exit = fadeOut() + slideOutVertically { it },
-                ) {
-                    NextNavigationBar(
-                        state = state,
-                        fabState = displayedFabState,
-                        contentFocusRequester = contentFocusRequester,
-                        fabFocusRequester = fabFocusRequester,
-                        showFabOnly = showNavRail,
-                    )
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = if (showNavRail) railWidth else 0.dp)
+                            .thenIf(!(showNavigation && showBottomBar)) {
+                                navigationBarsPadding()
+                            }
+                            .padding(
+                                horizontal = 12.dp,
+                                vertical = 6.dp,
+                            ),
+                    ) {
+                        miniPlayer()
+                    }
+                    AnimatedVisibility(
+                        visible = showNavigation && showBottomBar,
+                        enter = fadeIn() + slideInVertically { it },
+                        exit = fadeOut() + slideOutVertically { it },
+                    ) {
+                        NextNavigationBar(
+                            state = state,
+                            fabState = selectedFabState,
+                            contentFocusRequester = contentFocusRequester,
+                            fabFocusRequester = fabFocusRequester,
+                            showFabOnly = showNavRail,
+                        )
+                    }
                 }
             },
             containerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -330,7 +399,7 @@ fun NavigationLayout(
                                     onExit = {
                                         if (requestedFocusDirection == FocusDirection.Down &&
                                             showNavigation && showBottomBar &&
-                                            displayedFabState != null
+                                            selectedFabState != null
                                         ) {
                                             fabFocusRequester.requestFocus()
                                         }
@@ -370,7 +439,7 @@ fun NavigationLayout(
  */
 @Composable
 fun shouldUseDarkTheme(state: MainActivityUiState): Boolean = when (state) {
-    MainActivityUiState.Loading -> isSystemInDarkTheme()
+    MainActivityUiState.Loading -> true
 
     is MainActivityUiState.Success -> when (state.preferences.themeConfig) {
         ThemeConfig.SYSTEM -> isSystemInDarkTheme()
@@ -381,7 +450,7 @@ fun shouldUseDarkTheme(state: MainActivityUiState): Boolean = when (state) {
 
 @Composable
 fun shouldUseHighContrastDarkTheme(state: MainActivityUiState): Boolean = when (state) {
-    MainActivityUiState.Loading -> false
+    MainActivityUiState.Loading -> true
     is MainActivityUiState.Success -> state.preferences.useHighContrastDarkTheme
 }
 

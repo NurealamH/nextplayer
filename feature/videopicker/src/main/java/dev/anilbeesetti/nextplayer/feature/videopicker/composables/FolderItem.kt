@@ -4,8 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.aspectRatio
@@ -40,12 +38,12 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
-import dev.anilbeesetti.nextplayer.core.common.Utils
 import dev.anilbeesetti.nextplayer.core.model.ApplicationPreferences
 import dev.anilbeesetti.nextplayer.core.model.Folder
 import dev.anilbeesetti.nextplayer.core.model.MediaLayoutMode
 import dev.anilbeesetti.nextplayer.core.ui.R
 import dev.anilbeesetti.nextplayer.core.ui.components.NextSegmentedListItem
+import dev.anilbeesetti.nextplayer.core.ui.theme.MxRedBadge
 import dev.anilbeesetti.nextplayer.core.ui.theme.NextPlayerTheme
 
 @Composable
@@ -87,10 +85,7 @@ fun FolderItem(
     }
 }
 
-@OptIn(
-    ExperimentalLayoutApi::class,
-    ExperimentalMaterial3ExpressiveApi::class,
-)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun FolderListItem(
     folder: Folder,
@@ -103,6 +98,7 @@ private fun FolderListItem(
     onClick: () -> Unit = {},
     onLongClick: (() -> Unit)? = null,
 ) {
+    val itemCountSubtitle = rememberFolderCountSubtitle(folder = folder)
     NextSegmentedListItem(
         modifier = modifier,
         selected = selected,
@@ -135,26 +131,12 @@ private fun FolderListItem(
                     modifier = Modifier
                         .width(
                             width = min(
-                                90.dp,
-                                b =
-                                    LocalConfiguration.current.screenWidthDp.dp * 0.3f,
+                                84.dp,
+                                b = LocalConfiguration.current.screenWidthDp.dp * 0.26f,
                             ),
                         )
                         .aspectRatio(ratio = 20 / 17f),
                 )
-
-                if (preferences.showFolderDurationField) {
-                    InfoChip(
-                        text = Utils.formatDurationMillis(folder.totalDuration),
-                        modifier = Modifier
-                            .padding(5.dp)
-                            .padding(bottom = 3.dp)
-                            .align(Alignment.BottomEnd),
-                        backgroundColor = Color.Black.copy(alpha = 0.6f),
-                        contentColor = Color.White,
-                        shape = MaterialTheme.shapes.extraSmall,
-                    )
-                }
 
                 if (folder.newVideosCount > 0) {
                     NewVideosCountBadge(
@@ -167,52 +149,21 @@ private fun FolderListItem(
         content = {
             Text(
                 text = folder.name,
-                maxLines = 2,
-                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontWeight = FontWeight.SemiBold,
+                ),
                 overflow = TextOverflow.Ellipsis,
             )
         },
         supportingContent = {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                if (preferences.showPathField) {
-                    Text(
-                        text = folder.path.substringBeforeLast(delimiter = "/"),
-                        maxLines = 2,
-                        style = MaterialTheme.typography.bodySmall,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(5.dp),
-                    verticalArrangement = Arrangement.spacedBy(5.dp),
-                ) {
-                    if (folder.videosCount > 0) {
-                        InfoChip(
-                            text = "${folder.videosCount} " +
-                                stringResource(
-                                    id =
-                                        R.string.video.takeIf { folder.videosCount == 1 }
-                                            ?: R.string.videos,
-                                ),
-                        )
-                    }
-                    if (folder.foldersCount > 0) {
-                        InfoChip(
-                            text = "${folder.foldersCount} " +
-                                stringResource(
-                                    id =
-                                        R.string.folder.takeIf { folder.foldersCount == 1 }
-                                            ?: R.string.folders,
-                                ),
-                        )
-                    }
-                    if (preferences.showSizeField) {
-                        InfoChip(text = Utils.formatFileSize(folder.totalSize))
-                    }
-                }
+            if (itemCountSubtitle.isNotEmpty()) {
+                Text(
+                    text = itemCountSubtitle,
+                    maxLines = 1,
+                    style = MaterialTheme.typography.bodySmall,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         },
     )
@@ -231,6 +182,7 @@ private fun FolderGridItem(
     onClick: () -> Unit = {},
     onLongClick: (() -> Unit)? = null,
 ) {
+    val itemCountSubtitle = rememberFolderCountSubtitle(folder = folder)
     NextSegmentedListItem(
         modifier = modifier.width(IntrinsicSize.Min),
         selected = selected,
@@ -268,26 +220,12 @@ private fun FolderGridItem(
                         modifier = Modifier
                             .width(
                                 width = min(
-                                    90.dp,
-                                    b =
-                                        LocalConfiguration.current.screenWidthDp.dp * 0.3f,
+                                    84.dp,
+                                    b = LocalConfiguration.current.screenWidthDp.dp * 0.26f,
                                 ),
                             )
                             .aspectRatio(ratio = 20 / 17f),
                     )
-
-                    if (preferences.showFolderDurationField) {
-                        InfoChip(
-                            text = Utils.formatDurationMillis(folder.totalDuration),
-                            modifier = Modifier
-                                .padding(5.dp)
-                                .padding(bottom = 3.dp)
-                                .align(Alignment.BottomEnd),
-                            backgroundColor = Color.Black.copy(alpha = 0.6f),
-                            contentColor = Color.White,
-                            shape = MaterialTheme.shapes.extraSmall,
-                        )
-                    }
 
                     if (folder.newVideosCount > 0) {
                         NewVideosCountBadge(
@@ -305,8 +243,10 @@ private fun FolderGridItem(
                 ) {
                     Text(
                         text = folder.name,
-                        maxLines = 2,
-                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontWeight = FontWeight.SemiBold,
+                        ),
                         overflow = TextOverflow.Ellipsis,
                         color = if (isRecentlyPlayedFolder && preferences.markLastPlayedMedia) {
                             MaterialTheme.colorScheme.primary
@@ -315,49 +255,49 @@ private fun FolderGridItem(
                         },
                         textAlign = TextAlign.Center,
                     )
-                    val mediaCount = if (folder.videosCount > 0) {
-                        "${folder.videosCount} " +
-                            stringResource(
-                                id =
-                                    R.string.video.takeIf {
-                                        folder.videosCount == 1
-                                    } ?: R.string.videos,
-                            )
-                    } else {
-                        null
+                    if (itemCountSubtitle.isNotEmpty()) {
+                        Text(
+                            text = itemCountSubtitle,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontWeight = FontWeight.Normal,
+                            ),
+                            textAlign = TextAlign.Center,
+                        )
                     }
-                    val folderCount = if (folder.foldersCount > 0) {
-                        "${folder.foldersCount} " +
-                            stringResource(
-                                id =
-                                    R.string.folder.takeIf { folder.foldersCount == 1 }
-                                        ?: R.string.folders,
-                            )
-                    } else {
-                        null
-                    }
-
-                    Text(
-                        text = buildString {
-                            mediaCount?.let {
-                                append(it)
-                                folderCount?.let {
-                                    append(", ")
-                                    append("\u00A0")
-                                }
-                            }
-                            folderCount?.let { append(it) }
-                        },
-                        maxLines = 2,
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.Normal,
-                        ),
-                        textAlign = TextAlign.Center,
-                    )
                 }
             }
         },
     )
+}
+
+@Composable
+private fun rememberFolderCountSubtitle(folder: Folder): String {
+    val mediaCount = if (folder.videosCount > 0) {
+        "${folder.videosCount} " +
+            stringResource(
+                id = R.string.video.takeIf { folder.videosCount == 1 } ?: R.string.videos,
+            )
+    } else {
+        null
+    }
+    val folderCount = if (folder.foldersCount > 0) {
+        "${folder.foldersCount} " +
+            stringResource(
+                id = R.string.folder.takeIf { folder.foldersCount == 1 } ?: R.string.folders,
+            )
+    } else {
+        null
+    }
+
+    return buildString {
+        folderCount?.let {
+            append(it)
+            if (mediaCount != null) append(", ")
+        }
+        mediaCount?.let { append(it) }
+    }
 }
 
 /** Rounded badge showing the full number of new videos inside a folder. */
@@ -378,7 +318,7 @@ private fun NewVideosCountBadge(count: Int, modifier: Modifier = Modifier) {
             .defaultMinSize(minWidth = 20.dp)
             .height(20.dp)
             .clip(shape = CircleShape)
-            .background(MaterialTheme.colorScheme.primary)
+            .background(MxRedBadge)
             .semantics { contentDescription = description }
             .padding(horizontal = 6.dp),
         contentAlignment = Alignment.Center,
@@ -389,7 +329,7 @@ private fun NewVideosCountBadge(count: Int, modifier: Modifier = Modifier) {
                 fontWeight = FontWeight.Bold,
                 fontSize = 10.sp,
             ),
-            color = MaterialTheme.colorScheme.onPrimary,
+            color = Color.White,
             maxLines = 1,
             softWrap = false,
         )

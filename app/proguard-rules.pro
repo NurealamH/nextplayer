@@ -49,3 +49,51 @@
 -dontwarn org.ietf.jgss.**
 -dontwarn org.openjsse.**
 -dontwarn java.rmi.UnmarshalException
+
+# Preserve filenames and line numbers for CrashCatcher stack traces
+-keepattributes SourceFile,LineNumberTable
+-keep class dev.anilbeesetti.nextplayer.crash.** { *; }
+
+# Preserve NextLib JNI classes & Media3 extensions / playback services
+-keep class io.github.anilbeesetti.nextlib.** { *; }
+-keepclassmembers class * extends androidx.media3.common.Player { *; }
+-keepclassmembers class * extends androidx.media3.exoplayer.Renderer { *; }
+-keep class * extends androidx.media3.session.MediaSessionService { *; }
+-keep class * extends androidx.media3.session.MediaLibraryService { *; }
+
+# Preserve FileProvider & AndroidManifest components
+-keep class androidx.core.content.FileProvider { *; }
+
+# Preserve Room Database implementations & Entities
+-keep class * extends androidx.room.RoomDatabase
+-keep @androidx.room.Entity class *
+-keepclassmembers @androidx.room.Entity class * { *; }
+
+# Preserve Koin DI modules, ViewModels, & Serializable models
+-keep class dev.anilbeesetti.nextplayer.NextPlayerApplication { *; }
+-keep @org.koin.core.annotation.KoinViewModel class * { *; }
+-keep @org.koin.core.annotation.Module class * { *; }
+-keep @org.koin.core.annotation.Single class * { *; }
+-keepclassmembers class * implements java.io.Serializable {
+    static final long serialVersionUID;
+    private static final java.io.ObjectStreamField[] serialPersistentFields;
+    private void writeObject(java.io.ObjectOutputStream);
+    private void readObject(java.io.ObjectInputStream);
+    java.lang.Object writeReplace();
+    java.lang.Object readResolve();
+}
+-keep,includedescriptorclasses class dev.anilbeesetti.nextplayer.core.model.**$$serializer { *; }
+-keepclassmembers class dev.anilbeesetti.nextplayer.core.model.** {
+    *** Companion;
+}
+-keepclasseswithmembers class dev.anilbeesetti.nextplayer.core.model.** {
+    kotlinx.serialization.KSerializer serializer(...);
+}
+
+# Preserve MX Share P2P engine, foreground service, and QR pairing stack
+-keep class dev.anilbeesetti.nextplayer.feature.share.** { *; }
+-keep class androidx.camera.** { *; }
+-keepclassmembers class * extends androidx.camera.core.impl.Config$Option { *; }
+-keep class com.google.zxing.** { *; }
+-dontwarn com.google.zxing.**
+-dontwarn androidx.camera.**

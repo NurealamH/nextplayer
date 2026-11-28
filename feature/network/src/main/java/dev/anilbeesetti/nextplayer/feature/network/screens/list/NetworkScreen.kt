@@ -17,6 +17,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -47,13 +49,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.anilbeesetti.nextplayer.core.model.NetworkConnection
 import dev.anilbeesetti.nextplayer.core.model.NetworkProtocol
 import dev.anilbeesetti.nextplayer.core.ui.R
-import dev.anilbeesetti.nextplayer.core.ui.components.BindTopLevelFab
 import dev.anilbeesetti.nextplayer.core.ui.components.LocalNavigationBottomPadding
 import dev.anilbeesetti.nextplayer.core.ui.components.NextDialog
 import dev.anilbeesetti.nextplayer.core.ui.components.NextOutlinedTextField
 import dev.anilbeesetti.nextplayer.core.ui.components.NextSegmentedListItem
 import dev.anilbeesetti.nextplayer.core.ui.components.NextTopAppBar
-import dev.anilbeesetti.nextplayer.core.ui.components.TopLevelFabKey
 import dev.anilbeesetti.nextplayer.core.ui.components.thenIf
 import dev.anilbeesetti.nextplayer.core.ui.components.tvFocusRing
 import dev.anilbeesetti.nextplayer.core.ui.components.tvListFocus
@@ -79,12 +79,6 @@ internal fun NetworkScreenContent(state: NetworkUiState, onAction: (NetworkActio
     val fabUpFocusRequester = remember { FocusRequester() }
 
     val showEmptyState = state.connections.isEmpty() && !state.isLoading
-    BindTopLevelFab(
-        key = TopLevelFabKey.NETWORK,
-        icon = NextIcons.Add,
-        upFocusRequester = fabUpFocusRequester,
-        onClick = { onAction(NetworkAction.AddConnection) },
-    )
     val navigationBottomPadding = LocalNavigationBottomPadding.current
 
     Scaffold(
@@ -92,6 +86,17 @@ internal fun NetworkScreenContent(state: NetworkUiState, onAction: (NetworkActio
             NextTopAppBar(
                 title = stringResource(R.string.network),
                 fontWeight = FontWeight.Bold,
+                navigationIcon = {
+                    FilledTonalIconButton(
+                        onClick = { onAction(NetworkAction.NavigateUp) },
+                        modifier = Modifier.tvFocusRing(),
+                    ) {
+                        Icon(
+                            imageVector = NextIcons.ArrowBack,
+                            contentDescription = stringResource(R.string.navigate_up),
+                        )
+                    }
+                },
                 actions = {
                     IconButton(
                         onClick = {
@@ -106,6 +111,18 @@ internal fun NetworkScreenContent(state: NetworkUiState, onAction: (NetworkActio
                     }
                 },
             )
+        },
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = { onAction(NetworkAction.AddConnection) },
+                modifier = Modifier.tvFocusRing(shape = MaterialTheme.shapes.large),
+                shape = MaterialTheme.shapes.large,
+            ) {
+                Icon(
+                    imageVector = NextIcons.Add,
+                    contentDescription = stringResource(R.string.add_connection),
+                )
+            }
         },
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
     ) { scaffoldPadding ->

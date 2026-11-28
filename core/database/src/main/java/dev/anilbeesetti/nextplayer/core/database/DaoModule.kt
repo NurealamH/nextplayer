@@ -16,4 +16,7 @@ class DaoModule {
 
     @Factory
     fun providePlaylistDao(db: MediaDatabase) = db.playlistDao()
+
+    @Factory
+    fun provideAudioPlaylistDao(db: MediaDatabase) = db.audioPlaylistDao()
 }
